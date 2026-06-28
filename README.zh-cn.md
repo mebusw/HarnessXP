@@ -58,7 +58,7 @@ prompt——让多仓 AI 编码变得可控。它不发明新语言，是包在�
 
 ```bash
 # 1. 拉框架
-git clone https://github.com/HarnessXP/HarnessXP.git
+git clone https://github.com/mebusw/HarnessXP.git
 cd HarnessXP
 
 # 2. 初始化新项目（在干净父目录）

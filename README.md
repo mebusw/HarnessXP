@@ -65,7 +65,7 @@ repos.
 
 ```bash
 # 1. Clone the framework
-git clone https://github.com/HarnessXP/HarnessXP.git
+git clone https://github.com/mebusw/HarnessXP.git
 cd HarnessXP
 
 # 2. Initialize a new project (in a clean parent dir)
