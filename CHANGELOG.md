@@ -7,35 +7,13 @@ and this project adheres to
 
 ## [Unreleased]
 
-### Changed
-- **All 7 slash commands now have YAML frontmatter** (`description`,
-  `argument-hint`, `allowed-tools`). Restores Claude Code menu hints
-  and tool guardrails.
-- **`/plan` now mandates the umbrella reviewer task** (`<FEATURE>-<N+1>`)
-  as the last entry in `tasks.yaml`. The reviewer runs after all
-  worker handoffs land, in a single pass, writing one verdict file
-  per worker task. `launch-agents.sh` and `create-worktrees.sh`
-  recognize the umbrella task's `branch: null` / `worktree: null`
-  and skip worktree creation.
-- **`/review` is now the fallback review path.** Used for old-style
-  plans (no umbrella task), hotfix re-review, and manual review.
-  Normal plans run the umbrella task automatically.
-- **`/hotfix` is now a retrospective** (`<TASK-ID> <app-repo>
-  <commit-sha> [-y]`). Takes an already-committed fix on a business
-  repo's default branch and backfills the full audit trail
-  (task spec + handoff + review + registry → MERGED). Default does
-  not push; user must explicitly push.
-- **File-naming rule documented** in `/merge` and the architect
-  prompt: review / handoff files are always `<TASK-ID>.md`, no
-  owner suffix. Owner info lives in the file body's `## Owner`
-  section.
-- **Agent subagent invocations are now explicit** in `/spec`,
-  `/plan`, `/swarm`, `/review`, `/hotfix`: each command shows the
-  full input contract (spec全文, plan-template, harnessspec.yml,
-  current registry) that the subagent receives.
-- **`/swarm` documents umbrella task auto-dispatch** in step 8.
+## [0.1.0] - 2026-06-28
 
 ### Added
+- Initial open-source release of HarnessSpec.
+- A multi-repo Spec-Driven Development harness for multi-agent
+  AI coding. One source of truth, N independent repos, M
+  coordinated agents.
 - 6 shell scripts in `src/.openspec/swarm/`:
   `create-worktrees.sh`, `sync-shared.sh`, `launch-agents.sh`,
   `merge-all.sh`, `collect-handoff.sh`, `sweep-worktrees.sh`
@@ -66,10 +44,30 @@ and this project adheres to
 - GitHub workflows, issue templates, PR template,
   CONTRIBUTING, CODE_OF_CONDUCT
 
-## [0.1.0] - 2026-06-28
-
-### Added
-- Initial open-source release of HarnessSpec.
-- A multi-repo Spec-Driven Development harness for multi-agent
-  AI coding. One source of truth, N independent repos, M
-  coordinated agents.
+### Changed
+- **All 7 slash commands now have YAML frontmatter** (`description`,
+  `argument-hint`, `allowed-tools`). Restores Claude Code menu hints
+  and tool guardrails.
+- **`/plan` now mandates the umbrella reviewer task** (`<FEATURE>-<N+1>`)
+  as the last entry in `tasks.yaml`. The reviewer runs after all
+  worker handoffs land, in a single pass, writing one verdict file
+  per worker task. `launch-agents.sh` and `create-worktrees.sh`
+  recognize the umbrella task's `branch: null` / `worktree: null`
+  and skip worktree creation.
+- **`/review` is now the fallback review path.** Used for old-style
+  plans (no umbrella task), hotfix re-review, and manual review.
+  Normal plans run the umbrella task automatically.
+- **`/hotfix` is now a retrospective** (`<TASK-ID> <app-repo>
+  <commit-sha> [-y]`). Takes an already-committed fix on a business
+  repo's default branch and backfills the full audit trail
+  (task spec + handoff + review + registry → MERGED). Default does
+  not push; user must explicitly push.
+- **File-naming rule documented** in `/merge` and the architect
+  prompt: review / handoff files are always `<TASK-ID>.md`, no
+  owner suffix. Owner info lives in the file body's `## Owner`
+  section.
+- **Agent subagent invocations are now explicit** in `/spec`,
+  `/plan`, `/swarm`, `/review`, `/hotfix`: each command shows the
+  full input contract (spec全文, plan-template, harnessspec.yml,
+  current registry) that the subagent receives.
+- **`/swarm` documents umbrella task auto-dispatch** in step 8.
