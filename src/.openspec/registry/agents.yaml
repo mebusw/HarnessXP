@@ -1,0 +1,54 @@
+# agents.yaml — the agent registry
+#
+# Maps agent names (used in tasks.yaml's `owner` field) to their
+# system-prompt file. launch-agents.sh reads this to know which
+# .claude/agents/<name>.md to inject.
+#
+# You can add custom agents (e.g. ml-engineer, security-reviewer)
+# by appending here and writing the corresponding system prompt.
+
+- name: architect
+  prompt: .claude/agents/architect.md
+  description: |
+    Owns .openspec/shared/, writes specs and plans, slices work
+    into tasks. Does not write business code.
+
+- name: backend-coder
+  prompt: .claude/agents/backend-coder.md
+  description: |
+    Implements server-side code in a business repo's worktree,
+    strictly within the task's "Allowed files" list.
+
+- name: web-coder
+  prompt: .claude/agents/web-coder.md
+  description: |
+    Implements frontend code (React/Vue/Svelte/Angular/TS) in a
+    business repo's worktree, strictly within the task's
+    "Allowed files" list.
+
+- name: mobile-coder
+  prompt: .claude/agents/mobile-coder.md
+  description: |
+    Implements mobile code (Flutter / RN / Swift / Kotlin) in a
+    business repo's worktree, strictly within the task's
+    "Allowed files" list.
+
+- name: docs-writer
+  prompt: .claude/agents/docs-writer.md
+  description: |
+    Writes user-facing documentation. Operates in the docs repo.
+    Matches the existing voice and links, doesn't paste.
+
+- name: reviewer
+  prompt: .claude/agents/reviewer.md
+  description: |
+    Reads handoffs, inspects diffs, runs the verification command.
+    Writes a verdict file. Does not edit code.
+
+# Example custom agent (commented):
+#
+# - name: ml-engineer
+#   prompt: .claude/agents/ml-engineer.md
+#   description: |
+#     Trains and ships ML models. Has its own worktree under the
+#     ml repo, follows the same 7-step flow as backend-coder.

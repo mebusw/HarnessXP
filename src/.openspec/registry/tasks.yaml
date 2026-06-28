@@ -1,0 +1,46 @@
+# tasks.yaml — the master registry of work
+#
+# Each entry is one task. Status transitions are owned by tools,
+# not by humans. See CLAUDE.md §4 for the state machine.
+#
+# Conventions:
+#   id          : <FEATURE>-<NNN>          e.g. USER_AUTH-001
+#   feature     : <FEATURE>                same as the FEATURE folder
+#   owner       : <agent>                  from agents.yaml
+#   app_repo    : <repo name>              from harnessspec.yml
+#   branch      : feat/<feature>-<NNN>-<slug>
+#   worktree    : relative path            created by create-worktrees.sh
+#   task_file   : path to the per-task brief (relative to orchestrator root)
+#   depends_on  : list of TASK-IDs that must be MERGED first
+#   status      : PROPOSED | IN_PROGRESS | REVIEWED | MERGED
+#   shared_contracts_used: list of shared/ files this task reads
+#
+# Example (commented, replace with real tasks when you /plan a feature):
+
+# - id: USER_AUTH-001
+#   title: Add /api/auth/login endpoint
+#   feature: USER_AUTH
+#   owner: backend-coder
+#   app_repo: backend
+#   branch: feat/user-auth-001-login-endpoint
+#   worktree: ../backend/wt-user-auth-001
+#   task_file: .openspec/tasks/USER_AUTH/USER_AUTH-001.md
+#   depends_on: []
+#   status: PROPOSED
+#   shared_contracts_used:
+#     - shared/openapi.yaml
+#     - shared/types.ts
+#
+# - id: USER_AUTH-002
+#   title: Add login form to web app
+#   feature: USER_AUTH
+#   owner: web-coder
+#   app_repo: web
+#   branch: feat/user-auth-002-login-form
+#   worktree: ../web/wt-user-auth-002
+#   task_file: .openspec/tasks/USER_AUTH/USER_AUTH-002.md
+#   depends_on:
+#     - USER_AUTH-001
+#   status: PROPOSED
+#   shared_contracts_used:
+#     - shared/types.ts

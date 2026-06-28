@@ -1,0 +1,47 @@
+# contract-checklist.yaml — shared contract cross-reference
+#
+# For every file in .openspec/shared/, list:
+#   - which repos consume it
+#   - which tasks last touched it
+#   - whether the architect is mid-edit
+#
+# The architect updates this when they change shared/. The merge
+# orchestrator (merge-all.sh) reads it to warn when a merge
+# touches a contract that downstream repos haven't re-synced yet.
+
+shared:
+  - file: shared/openapi.yaml
+    description: |
+      REST API contract. Source of truth for backend routes and
+      request/response shapes. Web and mobile codegen from this.
+    consumed_by:
+      - repo: backend
+        tasks: []
+      - repo: web
+        tasks: []
+      - repo: mobile
+        tasks: []
+    last_modified_by: null
+    in_progress_edit: false
+
+  - file: shared/types.ts
+    description: |
+      TypeScript type definitions derived from openapi.yaml.
+      Imported by web and (via codegen) mobile.
+    consumed_by:
+      - repo: web
+        tasks: []
+      - repo: mobile
+        tasks: []
+    last_modified_by: null
+    in_progress_edit: false
+
+  - file: shared/config.schema.json
+    description: |
+      JSON Schema for the runtime config file. Validated by all
+      services on startup.
+    consumed_by:
+      - repo: backend
+        tasks: []
+    last_modified_by: null
+    in_progress_edit: false

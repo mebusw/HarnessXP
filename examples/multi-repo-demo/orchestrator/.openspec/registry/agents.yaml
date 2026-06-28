@@ -1,0 +1,19 @@
+- name: architect
+  prompt: ../../../src/.claude/agents/architect.md
+  description: Owns .openspec/shared/, writes specs and plans.
+
+- name: backend-coder
+  prompt: ../../../src/.claude/agents/backend-coder.md
+  description: Implements server-side code in a business repo's worktree.
+
+- name: web-coder
+  prompt: ../../../src/.claude/agents/web-coder.md
+  description: Implements frontend code in a business repo's worktree.
+
+- name: mobile-coder
+  prompt: ../../../src/.claude/agents/mobile-coder.md
+  description: Implements mobile code in a business repo's worktree.
+
+- name: reviewer
+  prompt: ../../../src/.claude/agents/reviewer.md
+  description: Reads handoffs, inspects diffs, runs the verification command.

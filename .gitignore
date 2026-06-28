@@ -1,0 +1,45 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*~
+
+# Node (for example/)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json.bak
+
+# Python (for scripts/)
+__pycache__/
+*.pyc
+*.pyo
+.mypy_cache/
+.pytest_cache/
+
+# Build artifacts (for example/)
+dist/
+build/
+*.log
+coverage/
+
+# Local secrets (NEVER commit)
+.env
+.env.local
+.env.*.local
+secrets/
+*.pem
+*.key
+
+# Worktree artifacts (in any repo using HarnessSpec)
+wt-*/
+
+# Test/demo transient files
+test-output/
+*.tmp
+*.bak

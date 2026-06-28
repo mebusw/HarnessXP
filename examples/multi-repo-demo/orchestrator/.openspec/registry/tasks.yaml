@@ -1,0 +1,40 @@
+- id: TASK_DEMO-001
+  title: Add GET /api/tasks endpoint
+  feature: TASK_DEMO
+  owner: backend-coder
+  app_repo: backend
+  branch: feat/task-demo-001-list-endpoint
+  worktree: ../backend/wt-task-demo-001
+  task_file: .openspec/tasks/TASK_DEMO/TASK_DEMO-001.md
+  depends_on: []
+  status: PROPOSED
+  shared_contracts_used:
+    - shared/openapi.yaml
+
+- id: TASK_DEMO-002
+  title: Add task list page to web app
+  feature: TASK_DEMO
+  owner: web-coder
+  app_repo: web
+  branch: feat/task-demo-002-list-page
+  worktree: ../web/wt-task-demo-002
+  task_file: .openspec/tasks/TASK_DEMO/TASK_DEMO-002.md
+  depends_on:
+    - TASK_DEMO-001
+  status: PROPOSED
+  shared_contracts_used:
+    - shared/openapi.yaml
+
+- id: TASK_DEMO-003
+  title: Add task list screen to mobile app
+  feature: TASK_DEMO
+  owner: mobile-coder
+  app_repo: mobile
+  branch: feat/task-demo-003-list-screen
+  worktree: ../mobile/wt-task-demo-003
+  task_file: .openspec/tasks/TASK_DEMO/TASK_DEMO-003.md
+  depends_on:
+    - TASK_DEMO-001
+  status: PROPOSED
+  shared_contracts_used:
+    - shared/openapi.yaml

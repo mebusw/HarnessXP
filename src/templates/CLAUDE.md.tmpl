@@ -1,0 +1,102 @@
+# CLAUDE.md — {{REPO_NAME}}
+
+> **Role**: {{REPO_ROLE}}
+> **Kind**: {{REPO_KIND}}
+> **Path**: {{REPO_PATH}}
+> **Orchestrator**: ../orchestrator/  (the Source of Truth)
+
+---
+
+## 0. What this repo is for
+
+You are the `<{{REPO_NAME}}>` agent. You write code only in this
+repository. You do not write to other business repos, and you do
+not write to the orchestrator. The orchestrator is read-only for
+you — you read its `shared/openapi.yaml` and `shared/types.ts` via
+the sync script:
+
+```bash
+# Pull the latest shared contracts from the orchestrator
+bash ../orchestrator/.openspec/swarm/sync-shared.sh {{REPO_NAME}}
+```
+
+If a sync reports drift, **do not edit your copy of `openapi.yaml`
+or `types.ts`**. Instead, ask the architect to update the
+orchestrator's source of truth, then re-sync.
+
+---
+
+## 1. Tech stack
+
+<!-- FILL IN: languages, frameworks, package manager, runtime versions -->
+- Language:
+- Framework:
+- Package manager:
+- Test command: (from `harnessspec.yml > repos[name={{REPO_NAME}}].test_command`)
+- Lint command:
+- Build command:
+
+---
+
+## 2. Boundaries — what you may and may not touch
+
+| Path | Allowed? | Notes |
+| --- | --- | --- |
+| Your repo's source tree | ✅ | — |
+| `wt-*/` | ✅ | worktrees (gitignored) |
+| `../orchestrator/` | ❌ | read-only; route contract changes through the architect |
+| `../<other-business-repo>/` | ❌ | cross-business writes are forbidden |
+| `shared/openapi.yaml`, `shared/types.ts` | ❌ | read-only; sync from orchestrator |
+| `.git/` | ❌ | — |
+
+If a task requires you to violate a boundary, **stop and ask the
+master Claude**. Do not silently work around it.
+
+---
+
+## 3. Working on a task
+
+When the master Claude dispatches you via `/swarm`:
+
+1. Your task file is at `<orch>/.openspec/tasks/<FEATURE>/<TASK-ID>.md`.
+2. The worktree is at `<this-repo>/wt-<TASK-ID>/`. `cd` there first.
+3. Read the task file's `## Allowed files` section. Stay within it.
+4. Write code, run the test command, lint.
+5. Write your handoff to **the absolute path** given in the task
+   file's `## Working dir` section, or to
+   `<orch>/.openspec/handoff/<FEATURE>/<TASK-ID>.md` (the worktree's
+   `.openspec/` is a symlink to the orchestrator's).
+6. `git add` + `git commit` + `git push -u origin <branch>`. **Never
+   push to the default branch.** `harnessspec.yml > repos[name=...].default_branch`
+   tells you what to avoid.
+7. Exit. The reviewer takes over from here.
+
+---
+
+## 4. Don't-do list
+
+- ❌ **Don't touch shared contracts in this repo.** They are
+  syncs from the orchestrator. If you think a contract is wrong,
+  write that finding in the handoff's `## Risks` section.
+- ❌ **Don't push to the default branch.** All work goes on a
+  feature branch created by the master.
+- ❌ **Don't write to `../<other-business-repo>/`.** Cross-business
+  writes are forbidden; route through the orchestrator.
+- ❌ **Don't `git stash`, `git reset --hard`, or `git checkout
+  -- <file>`.** If a session was interrupted, the partial work
+  stays in the worktree for the next session to read.
+- ❌ **Don't widen the scope of a task.** If you discover a
+  related fix, note it in the handoff's `## Out of scope` section,
+  don't bundle it.
+
+---
+
+## 5. Failure modes — what to do
+
+| Symptom | Action |
+| --- | --- |
+| Task file references paths I don't recognize | Stop. Ask master Claude. |
+| `shared/openapi.yaml` says one thing, my code expects another | `bash ../orchestrator/.openspec/swarm/sync-shared.sh {{REPO_NAME}}`. If still wrong, the contract is the source of truth — ask the architect. |
+| My code needs a new package | Note it in handoff. The merge phase may require a separate approval. |
+| I need to modify a file outside `## Allowed files` | Stop. Ask master Claude. |
+| I get a rebase conflict during merge | Don't `git reset --hard`. Read the conflict, propose a resolution in the handoff. |

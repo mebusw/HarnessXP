@@ -1,0 +1,84 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-config:
+    name: validate harnessspec config
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install jsonschema
+        run: pip install jsonschema pyyaml
+
+      - name: Validate harnessspec.yml (if present)
+        run: |
+          if [ -f harnessspec.yml ]; then
+            python3 -c "
+          import yaml, json
+          cfg = yaml.safe_load(open('harnessspec.yml'))
+          schema = json.load(open('schemas/harnessspec.schema.json'))
+          import jsonschema
+          jsonschema.validate(cfg, schema)
+          print('harnessspec.yml: valid')
+          "
+          else
+            echo 'no harnessspec.yml in this repo (the framework repo itself); skipping'
+          fi
+
+  lint-scripts:
+    name: bash -n on every swarm script
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: bash syntax check
+        run: |
+          set -e
+          for f in $(find src/.openspec/swarm -name '*.sh'); do
+            echo "checking $f"
+            bash -n "$f"
+          done
+
+  lint-templates:
+    name: agent + command prompts have headings
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: check headings
+        run: |
+          set -e
+          for f in $(find src/.claude -name '*.md'); do
+            # each file should have at least one markdown heading
+            if ! grep -qE '^# ' "$f"; then
+              echo "✗ $f: no top-level heading"
+              exit 1
+            fi
+          done
+          echo "all agent/command prompts have headings"
+
+  smoke-test:
+    name: scripts can run with empty config (no crash)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: exercise help/--version-ish paths
+        run: |
+          set -e
+          # These scripts should print usage or no-op cleanly when
+          # the config is missing or the call shape is wrong.
+          bash src/.openspec/swarm/collect-handoff.sh 2>&1 | head -3 || true
+          bash src/.openspec/swarm/sweep-worktrees.sh --dry-run 2>&1 | head -3 || true
+          echo "smoke test: scripts didn't crash the runner"

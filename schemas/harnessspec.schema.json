@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://harnessspec.org/schemas/harnessspec.schema.json",
+  "title": "harnessspec.yml",
+  "description": "The orchestrator's harnessspec.yml configuration file. Lists repos, release order, and runtime knobs.",
+  "type": "object",
+  "required": ["version", "orchestrator", "repos"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+(\\.\\d+)?$",
+      "description": "Schema version of this config file. Currently '1.0'."
+    },
+    "orchestrator": {
+      "type": "string",
+      "default": ".",
+      "description": "Path to the orchestrator repo (usually '.' meaning the same dir as the config)."
+    },
+    "repos": {
+      "type": "array",
+      "minItems": 1,
+      "description": "List of business repos under this orchestrator's coordination.",
+      "items": {
+        "type": "object",
+        "required": ["name", "path", "role"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "Short identifier. Used in tasks.yaml's app_repo field."
+          },
+          "path": {
+            "type": "string",
+            "description": "Path relative to the orchestrator root, e.g. '../backend'."
+          },
+          "role": {
+            "type": "string",
+            "enum": ["service", "web", "app", "docs", "ml", "infra", "library"],
+            "description": "The repo's role. Used by the architect to slice work."
+          },
+          "kind": {
+            "type": "string",
+            "description": "Tech stack hint, e.g. 'node', 'react', 'flutter', 'go', 'python'."
+          },
+          "default_branch": {
+            "type": "string",
+            "default": "main",
+            "description": "The branch PRs target. Usually 'main' or 'master'."
+          },
+          "release_gate": {
+            "type": "boolean",
+            "default": false,
+            "description": "If true, merge-all.sh halts after this repo and waits for human confirmation before proceeding."
+          },
+          "build_check": {
+            "type": "string",
+            "description": "Optional command to run after merge to verify the repo still builds. e.g. 'npm run build'."
+          },
+          "shared_target": {
+            "type": "string",
+            "description": "Where to symlink shared/ in this repo. e.g. 'src/shared'. Defaults to 'shared'."
+          }
+        }
+      }
+    },
+    "release_order": {
+      "type": "array",
+      "description": "Default merge order across repos. Within a repo, tasks are merged in their task-id order.",
+      "items": { "type": "string" },
+      "uniqueItems": true
+    },
+    "shared_contracts": {
+      "type": "array",
+      "description": "List of files under .openspec/shared/ that are cross-repo sources of truth.",
+      "items": { "type": "string" }
+    },
+    "status_machine": {
+      "type": "object",
+      "description": "Override the default 4-state machine. Most users should leave this alone.",
+      "additionalProperties": false,
+      "properties": {
+        "states": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": ["PROPOSED", "IN_PROGRESS", "REVIEWED", "MERGED"]
+        },
+        "transitions": {
+          "type": "object",
+          "description": "Map of 'from -> to' allowed transitions. Owned by tools."
+        }
+      }
+    },
+    "write_boundary": {
+      "type": "object",
+      "description": "Where each agent type is allowed to write. See CLAUDE.md for the default rules.",
+      "additionalProperties": true
+    },
+    "script_options": {
+      "type": "object",
+      "description": "Knobs for the swarm shell scripts.",
+      "additionalProperties": false,
+      "properties": {
+        "agent_timeout": {
+          "type": "integer",
+          "default": 1800,
+          "description": "Seconds to wait for a worker's handoff before rolling back to PROPOSED. 0 = no timeout."
+        },
+        "release_gate_default": {
+          "type": "boolean",
+          "default": true,
+          "description": "If true (default), merge-all.sh halts after every release_gate repo."
+        }
+      }
+    }
+  }
+}

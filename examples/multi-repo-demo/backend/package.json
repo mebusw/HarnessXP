@@ -1,0 +1,21 @@
+{
+  "name": "harnessspec-demo-backend",
+  "version": "0.1.0",
+  "description": "Demo backend for the HarnessSpec 3-repo example. Exposes /api/health and /api/tasks per shared/openapi.yaml.",
+  "private": true,
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  },
+  "devDependencies": {
+    "supertest": "^7.0.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

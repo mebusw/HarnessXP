@@ -1,0 +1,104 @@
+# HarnessSpec project configuration
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# This file lives at the root of your orchestrator repository.
+# It is read by every script in .openspec/swarm/ and every slash command.
+#
+# Minimal example: 1 orchestrator + 2 business repos
+
+version: "0.1.0"
+project: my-project
+
+# Orchestrator is always "." (this directory). Don't change.
+orchestrator: .
+
+# Business repos — list every repo that participates in cross-repo work.
+# The `name` is referenced everywhere (commands, scripts, release order).
+# The `path` is relative to the orchestrator root.
+repos:
+  - name: backend
+    path: ../backend
+    role: api-server                   # human-readable; appears in agent prompts
+    kind: service                      # service | web | app | library
+    default_branch: main
+    test_command: "npm test"
+    build_command: "npm run build"
+    # Where the orchestrator's shared/ contracts land in this repo.
+    # Adjust per your stack (e.g. lib/shared for Flutter, src/shared for RN).
+    shared_target: src/shared
+    # Which agents may write into this repo.
+    agents: [backend-coder]
+    # If true, downstream repos wait for this one to deploy first.
+    release_blocker: true
+
+  - name: web
+    path: ../web
+    role: web-frontend
+    kind: web
+    default_branch: main
+    test_command: "npm test"
+    build_command: "npm run build"
+    shared_target: src/shared
+    agents: [web-coder]
+    release_blocker: false
+
+  - name: mobile
+    path: ../mobile
+    role: mobile-app
+    kind: app
+    default_branch: develop
+    test_command: "flutter test"
+    build_command: "flutter build"
+    shared_target: lib/shared
+    agents: [mobile-coder]
+    release_blocker: false
+
+# Release order — the order in which merge-all.sh will release repos.
+# By convention, the orchestrator itself is the LAST entry (it only
+# contains the .openspec/ bookkeeping, no code deploy needed).
+release_order:
+  - backend
+  - web
+  - mobile
+
+# Cross-repo shared contracts (the single source of truth).
+# These files live in orchestrator/.openspec/shared/ and are
+# read-only for everyone except the architect agent.
+shared_contracts:
+  - openapi.yaml
+  - types.ts
+  - config.schema.json
+
+# Status machine — fixed at 4 states. Don't change.
+# Each transition is owned by exactly one tool (see README.md).
+status_machine:
+  - PROPOSED
+  - IN_PROGRESS
+  - REVIEWED
+  - MERGED
+
+# Cross-repo write boundary — the cardinal rules.
+# These are enforced by scripts/agents, not just documentation.
+write_boundary:
+  # Business agents can read orchestrator files, but never write them.
+  allow_business_to_orchestrator: false
+  # Business agents must never write to another business repo.
+  allow_business_to_business: false
+  # The architect agent is the sole owner of these paths.
+  orchestrator_owns:
+    - ".openspec/shared/**"
+    - ".openspec/specs/**"
+    - ".openspec/registry/**"
+
+# Optional: override defaults for scripts.
+script_options:
+  # Default timeout (seconds) for a Subagent to write its handoff.
+  # 0 = wait forever (not recommended for production).
+  agent_timeout: 1800
+  # When 1, merge-all.sh runs `npm test` / `flutter test` after each
+  # merge. Rollback on failure. Default 0 (faster, less safe).
+  build_check: 0
+  # When 1, merge-all.sh pauses after backend release and asks the
+  # human to confirm deploy before continuing. Default 0.
+  release_gate: 0
+  # macOS bash 3.2 compatibility is on by default; don't disable.
+  bash_3_2_compat: true

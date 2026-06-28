@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://harnessspec.org/schemas/tasks.schema.json",
+  "title": "tasks.yaml",
+  "description": "The .openspec/registry/tasks.yaml file. One entry per task. Status transitions are tool-owned.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["id", "feature", "owner", "app_repo", "branch", "worktree", "task_file", "status"],
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Z0-9_]*-\\d{3}$",
+        "description": "Task ID. Format: <FEATURE>-<NNN> (3-digit zero-padded). Example: USER_AUTH-001"
+      },
+      "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+      "feature": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Z0-9_]*$",
+        "description": "The FEATURE this task belongs to. Used to find spec.md / plan.md / handoff dir."
+      },
+      "owner": {
+        "type": "string",
+        "description": "Agent name from agents.yaml. e.g. backend-coder, web-coder, mobile-coder, docs-writer."
+      },
+      "app_repo": {
+        "type": "string",
+        "description": "Repo name from harnessspec.yml's repos[].name."
+      },
+      "branch": {
+        "type": "string",
+        "pattern": "^feat/.+",
+        "description": "Feature branch the worker pushes. Never the default branch."
+      },
+      "worktree": {
+        "type": "string",
+        "description": "Worktree path, relative to the orchestrator root. Created by create-worktrees.sh."
+      },
+      "task_file": {
+        "type": "string",
+        "description": "Path to the per-task brief, relative to the orchestrator root. e.g. .openspec/tasks/USER_AUTH/USER_AUTH-001.md"
+      },
+      "depends_on": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]*-\\d{3}$"
+        },
+        "default": [],
+        "description": "List of TASK-IDs that must be MERGED before this task can run."
+      },
+      "status": {
+        "type": "string",
+        "enum": ["PROPOSED", "IN_PROGRESS", "REVIEWED", "MERGED"],
+        "description": "Current state in the 4-state machine. Tool-owned."
+      },
+      "shared_contracts_used": {
+        "type": "array",
+        "items": { "type": "string" },
+        "default": [],
+        "description": "Files in .openspec/shared/ that this task reads (or writes, if architect-flagged)."
+      },
+      "last_verification": {
+        "type": "object",
+        "description": "Set by merge-all.sh after a successful merge.",
+        "additionalProperties": false,
+        "properties": {
+          "command": { "type": "string" },
+          "exit_code": { "type": "integer" },
+          "timestamp": { "type": "string", "format": "date-time" }
+        }
+      }
+    }
+  }
+}
