@@ -9,6 +9,16 @@ EN | [简体中文](README.zh-cn.md)
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-compatible-blueviolet)](https://claude.com/claude-code)
 
 ---
+## Blueprint
+
+Methodology     ← Harness Engineering       
+
+HarnessXP       ← Framework
+
+Specification Gravity    ←   Core Theory    
+
+AI-Native Harness Engineering for Polyrepo & Polyglot Development     ← Vision  
+
 
 ## The problem
 

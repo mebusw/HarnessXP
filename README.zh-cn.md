@@ -5,9 +5,20 @@
 > **面向多仓的 Spec-Driven Development 多智能体AI编程驾驭框架。**
 > 一个真相源，N 个独立仓，M 个协同 agent。
 
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 ---
+
+## 蓝图
+
+Harness Engineering      ← 方法论
+
+HarnessXP                ← 开源框架
+
+Specification Gravity    ← 核心理论
+
+AI-Native Harness Engineering for Polyrepo & Polyglot Development              ← 愿景
 
 ## 它解决的问题
 
