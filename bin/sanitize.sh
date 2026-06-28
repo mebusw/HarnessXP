@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# bin/sanitize — Scan a HarnessSpec install for business-specific strings
+# bin/sanitize — Scan a HarnessXP install for business-specific strings
 # that should NOT be in the public framework.
 #
 # Usage:
 #   bin/sanitize <dir>           # default: ./orchestrator
 #
-# What it flags (override with HARNESSSPEC_REDACT):
+# What it flags (override with HarnessXP_REDACT):
 #   - company names (default list)
 #   - internal URLs
 #   - API key prefixes
@@ -23,10 +23,10 @@ if [ ! -d "$TARGET" ]; then
   exit 1
 fi
 
-# Default red-flag patterns. Override with HARNESSSPEC_REDACT env var
+# Default red-flag patterns. Override with HarnessXP_REDACT env var
 # (space-separated, grep extended-regex).
 DEFAULT_PATTERNS='优普丰|youpuf|yufeng|uperform|2026 优普丰课程平台|api\.example\.com|swarm-orchestrator[^/]'
-PATTERNS="${HARNESSSPEC_REDACT:-$DEFAULT_PATTERNS}"
+PATTERNS="${HarnessXP_REDACT:-$DEFAULT_PATTERNS}"
 
 echo ""
 echo "▶ Scanning $TARGET for business-specific strings..."
@@ -34,7 +34,7 @@ echo "  Patterns: $PATTERNS"
 echo ""
 
 # Files to scan: framework files only, not user data
-SCAN_DIRS=( ".claude" ".openspec" "CLAUDE.md" "templates" "harnessspec.yml" )
+SCAN_DIRS=( ".claude" ".openspec" "CLAUDE.md" "templates" "HarnessXP.yml" )
 HITS=0
 for d in "${SCAN_DIRS[@]}"; do
   full="$TARGET/$d"
@@ -76,9 +76,9 @@ else
   echo ""
   echo "  These need to be either:"
   echo "  1. Generalized (e.g. 'mp-app/backend/admin' → 'business repos A/B/C')"
-  echo "  2. Moved to a config (e.g. harnessspec.yml)"
+  echo "  2. Moved to a config (e.g. HarnessXP.yml)"
   echo "  3. Removed entirely if not load-bearing"
   echo ""
-  echo "  Custom patterns: HARNESSSPEC_REDACT='pattern1|pattern2' bin/sanitize"
+  echo "  Custom patterns: HarnessXP_REDACT='pattern1|pattern2' bin/sanitize"
   exit 1
 fi

@@ -1,4 +1,4 @@
-# harnessspec.yml — demo config
+# HarnessXP.yml — demo config
 #
 # This is the config for the 3-repo demo (backend + web + mobile).
 # In a real project, you'd run bin/init with --repo flags to

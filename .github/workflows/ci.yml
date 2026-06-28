@@ -8,7 +8,7 @@ on:
 
 jobs:
   lint-config:
-    name: validate harnessspec config
+    name: validate HarnessXP config
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -21,19 +21,19 @@ jobs:
       - name: Install jsonschema
         run: pip install jsonschema pyyaml
 
-      - name: Validate harnessspec.yml (if present)
+      - name: Validate HarnessXP.yml (if present)
         run: |
-          if [ -f harnessspec.yml ]; then
+          if [ -f HarnessXP.yml ]; then
             python3 -c "
           import yaml, json
-          cfg = yaml.safe_load(open('harnessspec.yml'))
-          schema = json.load(open('schemas/harnessspec.schema.json'))
+          cfg = yaml.safe_load(open('HarnessXP.yml'))
+          schema = json.load(open('schemas/HarnessXP.schema.json'))
           import jsonschema
           jsonschema.validate(cfg, schema)
-          print('harnessspec.yml: valid')
+          print('HarnessXP.yml: valid')
           "
           else
-            echo 'no harnessspec.yml in this repo (the framework repo itself); skipping'
+            echo 'no HarnessXP.yml in this repo (the framework repo itself); skipping'
           fi
 
   lint-scripts:

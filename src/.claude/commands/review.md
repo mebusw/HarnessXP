@@ -57,7 +57,7 @@ orchestrator 的 `.openspec/registry/reviews/<FEATURE>/<TASK-ID>.md`。
    - 本 FEATURE 下所有 IN_PROGRESS task 的列表
    - 每个 task 的 task_file 全文
    - 每个 task 的 handoff 全文
-   - `harnessspec.yml` 全文（看 repo role）
+   - `HarnessXP.yml` 全文（看 repo role）
    - 当前 `.openspec/registry/tasks.yaml`
    - 明确要求：每个 task 写一份 `.openspec/registry/reviews/<FEATURE>/<TASK-ID>.md`
    - 明确要求：verdict 文件第一行必须是 `**Verdict**: <APPROVED|REQUEST_CHANGES|APPROVED_WITH_FOLLOWUPS>`（merge-all.sh 靠 grep 这一行决定是否合）

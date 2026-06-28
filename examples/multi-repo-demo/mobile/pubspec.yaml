@@ -1,5 +1,5 @@
-name: harnessspec_demo_mobile
-description: "Demo mobile app for the HarnessSpec 3-repo example."
+name: HarnessXP_demo_mobile
+description: "Demo mobile app for the HarnessXP 3-repo example."
 publish_to: 'none'
 version: 0.1.0+1
 

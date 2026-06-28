@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://harnessspec.org/schemas/tasks.schema.json",
+  "$id": "https://HarnessXP.org/schemas/tasks.schema.json",
   "title": "tasks.yaml",
   "description": "The .openspec/registry/tasks.yaml file. One entry per task. Status transitions are tool-owned.",
   "type": "array",
@@ -26,7 +26,7 @@
       },
       "app_repo": {
         "type": "string",
-        "description": "Repo name from harnessspec.yml's repos[].name."
+        "description": "Repo name from HarnessXP.yml's repos[].name."
       },
       "branch": {
         "type": "string",

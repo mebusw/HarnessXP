@@ -32,7 +32,7 @@ orchestrator's source of truth, then re-sync.
 - Language:
 - Framework:
 - Package manager:
-- Test command: (from `harnessspec.yml > repos[name={{REPO_NAME}}].test_command`)
+- Test command: (from `HarnessXP.yml > repos[name={{REPO_NAME}}].test_command`)
 - Lint command:
 - Build command:
 
@@ -67,7 +67,7 @@ When the master Claude dispatches you via `/swarm`:
    `<orch>/.openspec/handoff/<FEATURE>/<TASK-ID>.md` (the worktree's
    `.openspec/` is a symlink to the orchestrator's).
 6. `git add` + `git commit` + `git push -u origin <branch>`. **Never
-   push to the default branch.** `harnessspec.yml > repos[name=...].default_branch`
+   push to the default branch.** `HarnessXP.yml > repos[name=...].default_branch`
    tells you what to avoid.
 7. Exit. The reviewer takes over from here.
 

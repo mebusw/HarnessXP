@@ -29,7 +29,7 @@ into a single human-readable summary.
    `status`, `depends_on`.
 2. Walk `.openspec/handoff/` and count handoffs per FEATURE.
 3. Walk `.openspec/registry/reviews/` and tally verdicts.
-4. For each repo in `harnessspec.yml`, show:
+4. For each repo in `HarnessXP.yml`, show:
    - Current HEAD on default branch
    - Last 3 commits
    - Active worktrees (`git worktree list`)

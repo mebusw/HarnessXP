@@ -17,7 +17,7 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash, TodoWrite, Agent
 - `.openspec/specs/<FEATURE_ID>/spec.md`（由 `/spec` 产生）
 - `.openspec/templates/plan-template.md`、`task-template.md`
 - 现有 `.openspec/registry/*.yaml`
-- `harnessspec.yml`（repo 列表 + `release_order`）
+- `HarnessXP.yml`（repo 列表 + `release_order`）
 
 ## 步骤
 
@@ -30,10 +30,10 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash, TodoWrite, Agent
 3. **加载 architect 角色**：把 `.claude/agents/architect.md` 作为 system 约束读入。Architect 的 §4.1（file-naming 规则）和 §4.2（umbrella task）必须照做。
 4. **用 Agent 工具起一个 architect subagent**，输入包含：
    - spec 全文（cat 出来直接传）
-   - `harnessspec.yml` 全文
+   - `HarnessXP.yml` 全文
    - `.openspec/templates/plan-template.md` 和 `task-template.md` 全文
    - 当前 `.openspec/registry/agents.yaml` 和 `tasks.yaml`
-   - 明确要求：每个 worker task 必须带 `app_repo: <repos[].name>`（来自 harnessspec.yml 的 `repos[].name`，**不是** orchestrator 自己的目录名）
+   - 明确要求：每个 worker task 必须带 `app_repo: <repos[].name>`（来自 HarnessXP.yml 的 `repos[].name`，**不是** orchestrator 自己的目录名）
    - 明确要求：worker task 只能写一个 `app_repo`；混仓 task 一律拆
    - 明确要求：plan 末尾必须追加 `<FEATURE>-<N+1>` umbrella reviewer task（`owner: reviewer`, `app_repo: orchestrator`, `branch: null`, `worktree: null`, `depends_on: [<所有 worker task>]`）
 5. **写文件**：architect subagent 的产物（plan.md、tasks.yaml 增量、每 task 一份 .md、umbrella task 文件）由主控 commit 到 `feat/<FEATURE>-plan` 分支并 merge 到 default。**不要**走 worktree（plan 本身是 orchestrator 内的普通 git 变更）。
@@ -87,7 +87,7 @@ Plan 阶段只产 plan.md / tasks.yaml / task 文件 / umbrella task 文件。
 
 - spec.md 不存在 → 报错，提示先 `/spec <FEATURE_ID>`。
 - spec.md 里 0 个 functional requirement → 让用户补 spec。
-- `harnessspec.yml` 里的 repos 不覆盖 spec 涉及的 area → 让用户 `bin/init --repo ...` 加仓。
+- `HarnessXP.yml` 里的 repos 不覆盖 spec 涉及的 area → 让用户 `bin/init --repo ...` 加仓。
 - 同名 FEATURE 已有 PROPOSED / IN_PROGRESS task 且用户没明确说 "replace" → 默认拒绝。
 - 计划拆出 > 20 个 task → 提示拆 FEATURE。
 

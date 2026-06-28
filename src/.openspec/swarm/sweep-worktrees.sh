@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # .openspec/swarm/sweep-worktrees.sh
 #
-# Walk every business repo (per harnessspec.yml) + the orchestrator.
+# Walk every business repo (per HarnessXP.yml) + the orchestrator.
 # For each worktree:
 #   1. If the worktree's HEAD is fully merged into the repo's default branch,
 #      remove the worktree (with --force) and delete the branch (with -d, NOT -D).
@@ -24,7 +24,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 ORCH_ROOT="$ROOT"
-CONFIG="$ROOT/harnessspec.yml"
+CONFIG="$ROOT/HarnessXP.yml"
 
 DRY_RUN=0
 ASSUME_YES=0

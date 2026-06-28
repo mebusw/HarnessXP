@@ -1,4 +1,4 @@
-# HarnessSpec
+# HarnessXP
 
 EN | [简体中文](README.zh-cn.md)
 
@@ -29,7 +29,7 @@ immediately:
 3. **Phantom merges.** A merge command exits 0, but the branch tip is
    not actually in `main`. The next deploy ships stale code.
 
-**HarnessSpec** is a harness — a set of conventions, scripts, and agent
+**HarnessXP** is a harness — a set of conventions, scripts, and agent
 prompts — that makes multi-repo AI coding controllable. It does not invent
 a new language. It is the operational discipline that wraps your existing
 repos.
@@ -38,7 +38,7 @@ repos.
 
 ## Three pictures that explain everything
 
-| | Single repo (Claude Code native) | Single repo (OpenSpec) | **Multi-repo (HarnessSpec)** |
+| | Single repo (Claude Code native) | Single repo (OpenSpec) | **Multi-repo (HarnessXP)** |
 |---|---|---|---|
 | Repos | 1 | 1 | **N (you decide)** |
 | Spec lives in | `CLAUDE.md` | `.openspec/` | **One orchestrator repo** |
@@ -47,7 +47,7 @@ repos.
 | State machine | ad-hoc | 4-state | **4-state, enforced** |
 | Release coordination | none | none | **Ordered, with gates** |
 
-> HarnessSpec is what you reach for when your "one repo" is actually three.
+> HarnessXP is what you reach for when your "one repo" is actually three.
 
 ---
 
@@ -55,12 +55,12 @@ repos.
 
 ```bash
 # 1. Clone the framework
-git clone https://github.com/harnessspec/harnessspec.git
-cd harnessspec
+git clone https://github.com/HarnessXP/HarnessXP.git
+cd HarnessXP
 
 # 2. Initialize a new project (in a clean parent dir)
 mkdir my-project && cd my-project
-../harnessspec/bin/init \
+../HarnessXP/bin/init \
   --name my-project \
   --repo backend:../backend:service:node \
   --repo web:../web:web:react \
@@ -86,15 +86,15 @@ That's it. You now have N repos coordinated by one orchestrator, with a
 
 ---
 
-## When to use HarnessSpec
+## When to use HarnessXP
 
-✅ **Use HarnessSpec when**:
+✅ **Use HarnessXP when**:
 - You have 2+ repos that need to ship together (or in a known order)
 - Different teams own different repos but share an API surface
 - You've been bitten by AI agents writing code that drifts from the spec
 - You need to know "which repos have unreleased work for feature X?" at any moment
 
-❌ **Don't use HarnessSpec when**:
+❌ **Don't use HarnessXP when**:
 - You have a single repo — just use `CLAUDE.md` and Claude Code native
 - Your cross-repo work is rare (less than ~10% of changes) — the overhead
   isn't worth it
@@ -102,9 +102,9 @@ That's it. You now have N repos coordinated by one orchestrator, with a
 
 ---
 
-## Why HarnessSpec (and not OpenSpec / Superpowers)
+## Why HarnessXP (and not OpenSpec / Superpowers)
 
-The shortest answer: HarnessSpec is the framework that emerged when OpenSpec
+The shortest answer: HarnessXP is the framework that emerged when OpenSpec
 couldn't do cross-repo, and Superpowers turned out to be too heavy for everyday
 coding work.
 
@@ -159,7 +159,7 @@ We tried Superpowers alongside OpenSpec. Two reasons we walked away:
    `opsx-apply` / `superpowers:execute-plan`, the generated code came out
    full of bugs that were expensive to understand and debug.
 
-OpenSpec's design was done, but the executor was the weak link. HarnessSpec
+OpenSpec's design was done, but the executor was the weak link. HarnessXP
 keeps OpenSpec's spec discipline and replaces the executor with smaller,
 specialized agents.
 
@@ -185,7 +185,7 @@ It does NOT contain:
 
 ## How it compares
 
-| | Claude Code native | OpenSpec / spec-kit | SuperXP | **HarnessSpec** |
+| | Claude Code native | OpenSpec / spec-kit | SuperPower | **HarnessXP** |
 |---|---|---|---|---|
 | Multi-repo | ❌ | ❌ | ❌ | **✅** |
 | SDD conventions | loose | strict (single repo) | light | **strict (multi-repo)** |
@@ -202,7 +202,7 @@ It does NOT contain:
 ## What's in the box
 
 ```
-harnessspec/
+HarnessXP/
 ├── bin/                  CLI tools (init, install, sanitize, lint)
 ├── src/                  The framework (what gets installed into your orchestrator)
 │   ├── .claude/          7 slash commands + 6 agent prompts
@@ -240,11 +240,11 @@ PROPOSED ──▶ IN_PROGRESS ──▶ REVIEWED ──▶ MERGED
 **Why slice it?** Because in a multi-agent system, the master controller
 *cannot* remember the 4 transitions. Each transition is owned by the
 tool that has the context to do it correctly. This is the lesson from
-running HarnessSpec on 100+ tasks across 3 repos.
+running HarnessXP on 100+ tasks across 3 repos.
 
 ---
 
-## Adopting HarnessSpec on existing (legacy) code
+## Adopting HarnessXP on existing (legacy) code
 
 If you already have N business repos with working code, read
 [`docs/legacy-migration.md`](docs/legacy-migration.md) first. The 6 iron
@@ -266,7 +266,7 @@ rules:
 
 ## Commercial support & consulting
 
-HarnessSpec is open source. It is also a real product category: every
+HarnessXP is open source. It is also a real product category: every
 multi-repo team eventually needs an expert who has been through the
 traps (phantom merge, contract drift, session interrupt, macOS bash 3.2
 incompatibility, naming fallback rot). The framework gives you the
@@ -275,13 +275,13 @@ discipline; we give you the ramp-up.
 **Jacky Shen** ([GitHub](https://github.com/jackyshen7) · [LinkedIn](https://linkedin.com/in/jackyshen7))
 offers:
 
-- **2-day onsite workshop** — your team leaves with HarnessSpec running
+- **2-day onsite workshop** — your team leaves with HarnessXP running
   on your real repos
 - **Architecture review** — half-day, your current multi-repo SDD setup
 - **Hourly troubleshooting** — when the swarm goes sideways
 
 📧 Reach out: open an issue with the `consulting` label, or email
-[support@harnessspec.org](mailto:support@harnessspec.org) (placeholder).
+[support@HarnessXP.org](mailto:support@HarnessXP.org) (placeholder).
 
 > The framework is free. The experience is not. That's by design.
 

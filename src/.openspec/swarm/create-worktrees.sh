@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # .openspec/swarm/create-worktrees.sh
 #
-# Read tasks.yaml + harnessspec.yml, create a worktree per PROPOSED task
+# Read tasks.yaml + HarnessXP.yml, create a worktree per PROPOSED task
 # in the appropriate business repo. Symlink .openspec/ into each worktree
 # so subagent writes land in the orchestrator.
 #
@@ -10,7 +10,7 @@
 #   bash create-worktrees.sh COURSE_LEARNING    # only tasks starting with COURSE_LEARNING
 #   bash create-worktrees.sh --swarm AUTH       # swarm mode: create even if deps not met (launch phase controls)
 #
-# Config: harnessspec.yml + .openspec/registry/tasks.yaml
+# Config: HarnessXP.yml + .openspec/registry/tasks.yaml
 # Dependencies: bash 3.2, git, python3
 
 set -euo pipefail
@@ -18,7 +18,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 ORCH_ROOT="$ROOT"
 TASKS="$ROOT/.openspec/registry/tasks.yaml"
-CONFIG="$ROOT/harnessspec.yml"
+CONFIG="$ROOT/HarnessXP.yml"
 
 if [ ! -f "$TASKS" ]; then echo "✗ $TASKS missing" >&2; exit 1; fi
 if [ ! -f "$CONFIG" ]; then echo "✗ $CONFIG missing (run bin/install)" >&2; exit 1; fi
@@ -151,7 +151,7 @@ for row in "${ROWS[@]}"; do
   else
     R_PATH="$(repo_path "$APP_REPO")"
     if [ -z "$R_PATH" ]; then
-      echo "  ✗ app_repo '$APP_REPO' not in harnessspec.yml" >&2
+      echo "  ✗ app_repo '$APP_REPO' not in HarnessXP.yml" >&2
       exit 2
     fi
     REPO_ROOT="$ORCH_ROOT/$R_PATH"

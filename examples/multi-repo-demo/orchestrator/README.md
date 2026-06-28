@@ -8,7 +8,7 @@ contracts.
 
 ```
 orchestrator/
-├── harnessspec.yml          # lists the 3 business repos
+├── HarnessXP.yml          # lists the 3 business repos
 ├── .openspec/
 │   ├── shared/
 │   │   └── openapi.yaml     # the source of truth
@@ -54,5 +54,5 @@ claude
 > /merge TASK_DEMO
 ```
 
-(The src/ scripts are from the HarnessSpec framework repo. In
+(The src/ scripts are from the HarnessXP framework repo. In
 a real project, you'd run them from inside this orchestrator.)

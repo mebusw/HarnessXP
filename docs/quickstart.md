@@ -19,8 +19,8 @@
 ## 1. Clone the framework
 
 ```bash
-git clone https://github.com/harnessspec/harnessspec.git
-cd harnessspec
+git clone https://github.com/HarnessXP/HarnessXP.git
+cd HarnessXP
 ```
 
 This repo is the framework. It is **not** your project. You will
@@ -36,7 +36,7 @@ repos. The shape looks like:
 ```
 ~/work/
 ├── my-project/              ← orchestrator
-│   ├── harnessspec.yml
+│   ├── HarnessXP.yml
 │   ├── .openspec/
 │   └── .claude/
 ├── my-project-backend/      ← business repo
@@ -57,7 +57,7 @@ init command at their paths.)
 ## 3. Run `bin/init`
 
 ```bash
-~/work/harnessspec/bin/init \
+~/work/HarnessXP/bin/init \
   --name my-project \
   --repo backend:../my-project-backend:service:node \
   --repo web:../my-project-web:web:react \
@@ -67,7 +67,7 @@ init command at their paths.)
 What this does:
 - Creates `~/work/my-project/` as a git repo
 - Copies `src/.openspec/` and `src/.claude/` into it
-- Writes `harnessspec.yml` with the 3 repos declared
+- Writes `HarnessXP.yml` with the 3 repos declared
 - Generates a `CLAUDE.md` in each business repo (so the agents
   know what to do there) — does this only if the path is local
 

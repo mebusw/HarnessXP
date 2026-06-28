@@ -1,7 +1,7 @@
-# How HarnessSpec compares
+# How HarnessXP compares
 
 > A pragmatic comparison with the alternatives. If you're
-> trying to decide whether to use HarnessSpec, read this.
+> trying to decide whether to use HarnessXP, read this.
 
 ---
 
@@ -11,12 +11,12 @@
 |---|---|---|
 | 1 repo, no cross-cutting contracts | Claude Code native | Lowest overhead |
 | 1 repo, complex internal contracts | OpenSpec / spec-kit | Strongest SDD discipline in a single repo |
-| 2-3 repos, no shared contracts | SuperXP / hand-rolled | Cheaper than full HarnessSpec |
-| 2+ repos with shared contracts | **HarnessSpec** | This is what we built |
-| 5+ repos with release coordination | **HarnessSpec** + custom agents | Add a release manager agent |
+| 2-3 repos, no shared contracts | SuperPower / hand-rolled | Cheaper than full HarnessXP |
+| 2+ repos with shared contracts | **HarnessXP** | This is what we built |
+| 5+ repos with release coordination | **HarnessXP** + custom agents | Add a release manager agent |
 
 The deciding question is always: **"do I have cross-repo
-contracts that change during a feature?"** If yes, HarnessSpec.
+contracts that change during a feature?"** If yes, HarnessXP.
 If no, you're paying for overhead you don't need.
 
 ---
@@ -27,10 +27,10 @@ Claude Code is a single-agent tool. `CLAUDE.md` is the spec; the
 agent reads it, writes the code, done. For a single repo, this
 is excellent.
 
-**HarnessSpec is what you reach for when the "one repo" is
+**HarnessXP is what you reach for when the "one repo" is
 actually three.**
 
-| | Claude Code | HarnessSpec |
+| | Claude Code | HarnessXP |
 |---|---|---|
 | Spec location | `CLAUDE.md` | orchestrator's `.openspec/` |
 | Multi-repo | manual | built-in |
@@ -48,13 +48,13 @@ OpenSpec is excellent for a single repo with a strong
 Spec-Driven Development discipline. It has a 4-state machine,
 change proposals, and rich spec archives.
 
-**HarnessSpec's contribution is multi-repo coordination.** If
+**HarnessXP's contribution is multi-repo coordination.** If
 you have 1 repo, use OpenSpec. If you have 3 repos that need
 to ship together, OpenSpec doesn't help — the contract is in
 one repo, the consumers in two others, and OpenSpec has no
 mechanism to keep them in sync.
 
-| | OpenSpec | HarnessSpec |
+| | OpenSpec | HarnessXP |
 |---|---|---|
 | Repos | 1 | N |
 | Spec archive | strong, time-indexed | flat (`.openspec/specs/<FEATURE>/`) |
@@ -65,19 +65,17 @@ mechanism to keep them in sync.
 | When to use | 1 repo, complex internal | 2+ repos, cross-repo contracts |
 
 OpenSpec's archive model (every change is a versioned proposal)
-is great for compliance-heavy orgs. HarnessSpec skips it
+is great for compliance-heavy orgs. HarnessXP skips it
 because cross-repo features tend to evolve fast and the
 archive becomes noise.
 
 ---
 
-## vs. SuperXP
+## vs. SuperPower
 
-SuperXP is "extreme programming with AI agents" — a light
-methodology for single-agent workflows. It emphasizes TDD and
-small PRs.
 
-| | SuperXP | HarnessSpec |
+
+| | SuperPower | HarnessXP |
 |---|---|---|
 | Repos | 1 | N |
 | TDD discipline | strong | inherited from your CI |
@@ -85,8 +83,8 @@ small PRs.
 | Spec-driven | light | strict |
 | Cost | low | medium |
 
-If you have 1 repo and a strong TDD culture, SuperXP is great.
-HarnessSpec adds multi-repo coordination on top of similar
+If you have 1 repo and a strong TDD culture, SuperPower is great.
+HarnessXP adds multi-repo coordination on top of similar
 disciplines.
 
 ---
@@ -106,7 +104,7 @@ This works for a while. Then you hit:
 - The "what was the state when the agent died?" question (no
   state machine)
 
-HarnessSpec is the answer to all three, in 6 shell scripts and
+HarnessXP is the answer to all three, in 6 shell scripts and
 ~1500 lines of agent prompts.
 
 The cost of hand-rolling: ~2 engineer-months to build the same
@@ -122,17 +120,17 @@ These are heavyweight ALM tools. They have:
 - Audit trails
 - Compliance hooks (FDA, FAA, etc.)
 
-HarnessSpec is **not** an ALM tool. It does not have audit
+HarnessXP is **not** an ALM tool. It does not have audit
 trails beyond git history. If you're in a regulated industry
 where every change needs sign-off from a human, the answer is
-"run HarnessSpec, then export the handoffs to your ALM tool"
-— not "use the ALM tool to drive HarnessSpec".
+"run HarnessXP, then export the handoffs to your ALM tool"
+— not "use the ALM tool to drive HarnessXP".
 
 ---
 
 ## The "is it overkill?" test
 
-Ask yourself these 3 questions. If 2+ are yes, HarnessSpec is
+Ask yourself these 3 questions. If 2+ are yes, HarnessXP is
 worth it.
 
 1. Do you have 2+ repos that share an API surface?
@@ -143,7 +141,7 @@ worth it.
 
 If only #2 is yes, you might be fine with a single Slack
 channel for contract changes. If #1 and #2 are yes,
-HarnessSpec. If #3 is also yes, you need it yesterday.
+HarnessXP. If #3 is also yes, you need it yesterday.
 
 ---
 
@@ -151,7 +149,7 @@ HarnessSpec. If #3 is also yes, you need it yesterday.
 
 ### From Claude Code native
 
-You can adopt HarnessSpec incrementally. Start with the
+You can adopt HarnessXP incrementally. Start with the
 orchestrator repo and one business repo. Move other repos in
 as features need them.
 

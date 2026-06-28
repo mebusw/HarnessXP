@@ -36,7 +36,7 @@ secrets/
 *.pem
 *.key
 
-# Worktree artifacts (in any repo using HarnessSpec)
+# Worktree artifacts (in any repo using HarnessXP)
 wt-*/
 
 # Test/demo transient files

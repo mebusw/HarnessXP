@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://harnessspec.org/schemas/harnessspec.schema.json",
-  "title": "harnessspec.yml",
-  "description": "The orchestrator's harnessspec.yml configuration file. Lists repos, release order, and runtime knobs.",
+  "$id": "https://HarnessXP.org/schemas/HarnessXP.schema.json",
+  "title": "HarnessXP.yml",
+  "description": "The orchestrator's HarnessXP.yml configuration file. Lists repos, release order, and runtime knobs.",
   "type": "object",
   "required": ["version", "orchestrator", "repos"],
   "additionalProperties": false,

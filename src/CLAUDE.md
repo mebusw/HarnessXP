@@ -1,7 +1,7 @@
 # CLAUDE.md — Cross-Repo Constitution (orchestrator)
 
 > **This repository is the Source of Truth. No business code lives here.**
-> Business code lives in sibling repositories listed in `harnessspec.yml`.
+> Business code lives in sibling repositories listed in `HarnessXP.yml`.
 
 ---
 
@@ -11,7 +11,7 @@
 | --- | --- | --- |
 | Master Claude (you) | `<orchestrator>/` | Runs `/plan /swarm /review /merge` |
 | architect agent | `<orchestrator>/wt-<task>/` | Sole owner of `shared/openapi.yaml`, `shared/types.ts` |
-| `<repo>-coder` agents | `<repo-path>/wt-<task>/` | One per business repo; defined in `harnessspec.yml` |
+| `<repo>-coder` agents | `<repo-path>/wt-<task>/` | One per business repo; defined in `HarnessXP.yml` |
 | reviewer agent | `<orchestrator>/wt-<task>/` | Writes reviews in `.openspec/reviews/` |
 
 > A subagent receiving a task file must first `cd` to the matching
@@ -30,7 +30,7 @@
 │   ├── .openspec/            specs / plans / tasks / handoff / reviews / registry / shared / swarm / templates
 │   ├── .claude/              commands / agents
 │   ├── templates/            CLAUDE.md template for business repos
-│   ├── harnessspec.yml       the project config
+│   ├── HarnessXP.yml       the project config
 │   └── CLAUDE.md             ← you are reading this
 │
 ├── <repo-1>/                 1st business repo
@@ -86,7 +86,7 @@ same business repo would otherwise conflict on the main branch.
 ## 3. Release flow
 
 `merge-all.sh` walks the repos in the order declared in
-`harnessspec.yml > release_order`:
+`HarnessXP.yml > release_order`:
 
 1. Group tasks by `app_repo` (read from `registry/tasks.yaml`).
 2. For each repo, fetch the default branch and rebase each feature branch.
@@ -114,7 +114,7 @@ bash .openspec/swarm/sync-shared.sh --check all   # verify only, don't write
 ```
 
 The destination path inside each business repo comes from
-`harnessspec.yml > repos[].shared_target`. For most JS stacks this is
+`HarnessXP.yml > repos[].shared_target`. For most JS stacks this is
 `src/shared`; for Flutter, `lib/shared`. Adjust per stack.
 
 ---

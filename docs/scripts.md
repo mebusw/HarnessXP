@@ -1,7 +1,7 @@
 # Scripts reference
 
 > The 6 shell scripts in `.openspec/swarm/` plus the decision
-> matrix. These are the only scripts HarnessSpec ships with —
+> matrix. These are the only scripts HarnessXP ships with —
 > everything else is convention enforced by the agents.
 
 ---
@@ -10,7 +10,7 @@
 
 All scripts:
 - Use `set -euo pipefail`
-- Read `harnessspec.yml` for repo + config
+- Read `HarnessXP.yml` for repo + config
 - Write status changes to `.openspec/registry/tasks.yaml`
   (atomically: read, mutate, write, no in-place edit)
 - Log to stdout; the master controller captures the log
@@ -40,7 +40,7 @@ bash .openspec/swarm/create-worktrees.sh [<FEATURE>]
 **What it does**:
 1. Reads `tasks.yaml`, filters to PROPOSED + (optional FEATURE)
 2. For each, resolves the target repo from `app_repo` +
-   `harnessspec.yml`
+   `HarnessXP.yml`
 3. Verifies the worktree path is **never the repo root** (P1-3
    rule)
 4. Runs `git worktree add` for the feature branch
@@ -70,7 +70,7 @@ bash .openspec/swarm/sync-shared.sh --check
 ```
 
 **Modes**:
-- `all` (default) — sync to every repo in `harnessspec.yml`
+- `all` (default) — sync to every repo in `HarnessXP.yml`
 - `<repo-name>` — sync to one repo
 - `--check` — show diff without writing (CI-friendly)
 
@@ -79,7 +79,7 @@ bash .openspec/swarm/sync-shared.sh --check
   - Creates a `shared/` symlink pointing at the orchestrator's
     `.openspec/shared/`, OR
   - Copies the files (if the repo is on a different machine)
-- Honors each repo's `shared_target` from `harnessspec.yml`
+- Honors each repo's `shared_target` from `HarnessXP.yml`
 
 **Failure modes**:
 - `shared_target` is outside the repo dir → halt
@@ -101,7 +101,7 @@ bash .openspec/swarm/launch-agents.sh --parallel <FEATURE>
 
 **Knobs** (env vars):
 - `AGENT_TIMEOUT` — seconds to wait for handoff (default 1800;
-  config in `harnessspec.yml` overrides)
+  config in `HarnessXP.yml` overrides)
 - `POST_LAUNCH_VALIDATE` — 1/0; default 1. Set to 0 to skip
   handoff polling (you'll poll yourself).
 
@@ -213,7 +213,7 @@ bash .openspec/swarm/sweep-worktrees.sh --yes           # skip confirm
 ```
 
 **What it does**:
-1. For each repo in `harnessspec.yml`, list worktrees
+1. For each repo in `HarnessXP.yml`, list worktrees
 2. For each worktree:
    - If `git rev-list --count <default>..<branch>` returns 0
      (fully merged) → offer to remove (with `git worktree

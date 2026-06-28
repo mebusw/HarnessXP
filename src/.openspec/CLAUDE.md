@@ -63,7 +63,7 @@ across tasks and the state machine becomes undebuggable.
 
 `.openspec/shared/` is the single source of truth for cross-repo
 contracts. It contains (typical set, configurable in
-`harnessspec.yml > shared_contracts`):
+`HarnessXP.yml > shared_contracts`):
 
 - `openapi.yaml` — HTTP API surface
 - `types.ts` — TypeScript types derived from openapi.yaml

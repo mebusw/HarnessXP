@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Something in HarnessSpec is broken
+about: Something in HarnessXP is broken
 title: "[bug] "
 labels: bug
 assignees: ""
@@ -21,13 +21,13 @@ assignees: ""
 - macOS / Linux / WSL: <version>
 - bash: <version> (`bash --version`)
 - python3: <version> (`python3 --version`)
-- HarnessSpec version: <commit SHA or tag>
+- HarnessXP version: <commit SHA or tag>
 - Claude Code version: <version> (if relevant)
 
-## Config (harnessspec.yml)
+## Config (HarnessXP.yml)
 
 ```yaml
-# paste your harnessspec.yml here, redacted of any secrets
+# paste your HarnessXP.yml here, redacted of any secrets
 ```
 
 ## Logs

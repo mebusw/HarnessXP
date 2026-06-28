@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# bin/lint — Validate the HarnessSpec structure of an orchestrator install.
+# bin/lint — Validate the HarnessXP structure of an orchestrator install.
 #
 # Usage:
 #   bin/lint <dir>           # default: ./orchestrator
 #
 # Checks:
-#   1. harnessspec.yml exists and is parseable
+#   1. HarnessXP.yml exists and is parseable
 #   2. Every repo path in config exists and is a git repo
 #   3. Every business repo has a CLAUDE.md
 #   4. .openspec/swarm/*.sh are present and executable
@@ -33,19 +33,19 @@ echo ""
 echo "▶ Linting $TARGET"
 echo ""
 
-# 1. harnessspec.yml
-if [ ! -f "$TARGET/harnessspec.yml" ]; then
-  err "harnessspec.yml not found"
+# 1. HarnessXP.yml
+if [ ! -f "$TARGET/HarnessXP.yml" ]; then
+  err "HarnessXP.yml not found"
 else
-  ok "harnessspec.yml present"
+  ok "HarnessXP.yml present"
   # basic YAML parse via python
-  if ! python3 -c "import yaml,sys; yaml.safe_load(open('$TARGET/harnessspec.yml'))" 2>/dev/null; then
-    err "harnessspec.yml is not valid YAML"
+  if ! python3 -c "import yaml,sys; yaml.safe_load(open('$TARGET/HarnessXP.yml'))" 2>/dev/null; then
+    err "HarnessXP.yml is not valid YAML"
   else
-    ok "harnessspec.yml parses"
+    ok "HarnessXP.yml parses"
   fi
   # check required fields
-  python3 - "$TARGET/harnessspec.yml" <<'PYEOF' || true
+  python3 - "$TARGET/HarnessXP.yml" <<'PYEOF' || true
 import sys, yaml
 p = sys.argv[1]
 cfg = yaml.safe_load(open(p))
@@ -67,11 +67,11 @@ PYEOF
 fi
 
 # 2. repo paths
-if [ -f "$TARGET/harnessspec.yml" ]; then
-  for rpath in $(python3 -c "import yaml; cfg=yaml.safe_load(open('$TARGET/harnessspec.yml')); [print(r['path']) for r in cfg.get('repos',[])]"); do
+if [ -f "$TARGET/HarnessXP.yml" ]; then
+  for rpath in $(python3 -c "import yaml; cfg=yaml.safe_load(open('$TARGET/HarnessXP.yml')); [print(r['path']) for r in cfg.get('repos',[])]"); do
     abs_path="$(cd "$TARGET" && cd "$rpath" 2>/dev/null && pwd || true)"
     if [ -z "$abs_path" ]; then
-      err "repo path $rpath (from harnessspec.yml) does not resolve from $TARGET"
+      err "repo path $rpath (from HarnessXP.yml) does not resolve from $TARGET"
       continue
     fi
     if [ ! -d "$abs_path/.git" ]; then
@@ -139,8 +139,8 @@ if [ -d "$TARGET/.openspec/reviews" ]; then
 fi
 
 # 7. default branch detection
-if [ -f "$TARGET/harnessspec.yml" ]; then
-  for entry in $(python3 -c "import yaml; cfg=yaml.safe_load(open('$TARGET/harnessspec.yml')); [print(f\"{r['path']}|{r['default_branch']}\") for r in cfg.get('repos',[])]"); do
+if [ -f "$TARGET/HarnessXP.yml" ]; then
+  for entry in $(python3 -c "import yaml; cfg=yaml.safe_load(open('$TARGET/HarnessXP.yml')); [print(f\"{r['path']}|{r['default_branch']}\") for r in cfg.get('repos',[])]"); do
     rpath="${entry%|*}"
     expect="${entry#*|}"
     abs_path="$(cd "$TARGET" && cd "$rpath" 2>/dev/null && pwd || true)"

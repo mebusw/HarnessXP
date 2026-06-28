@@ -19,7 +19,7 @@ allowed-tools: Read, Bash, Glob, Grep, Agent, TodoWrite
 1. **加载 registry**：
    - `.openspec/registry/agents.yaml`
    - `.openspec/registry/tasks.yaml`
-   - `harnessspec.yml`（看 repos + release_order）
+   - `HarnessXP.yml`（看 repos + release_order）
 2. **拓扑排序**：按 `depends_on` 排序，确认无环。
 3. **过滤 pending 任务**：
    - 只挑本 FEATURE 的 `status: PROPOSED` 任务
@@ -48,7 +48,7 @@ allowed-tools: Read, Bash, Glob, Grep, Agent, TodoWrite
      - task_file 全文
      - 对应 agent 的 system prompt
      - 当前 `.openspec/registry/tasks.yaml`
-     - `harnessspec.yml` 全文
+     - `HarnessXP.yml` 全文
      - 明确要求：worker 只写 task_file "Allowed files" 列出的文件，**不**碰 `.openspec/shared/`
    - 轮询 `.openspec/handoff/<FEATURE>/<TASK-ID>.md` 直到出现
    - 超时（`AGENT_TIMEOUT`，默认 1800s）→ 回滚 `status: PROPOSED` 让下次再 dispatch
@@ -67,13 +67,13 @@ allowed-tools: Read, Bash, Glob, Grep, Agent, TodoWrite
 
 - plan 已 merge（`tasks.yaml` 在 default branch 上有本 FEATURE 的任务）
 - 所有 task 的 `depends_on` 在 `tasks.yaml` 里都能找到
-- 所有 task 的 `app_repo` ∈ `harnessspec.yml` 的 `repos[].name`
+- 所有 task 的 `app_repo` ∈ `HarnessXP.yml` 的 `repos[].name`
 - 业务仓都在 default branch（worktree fork 必须基于 default）
 
 ## 何时拒绝
 
 - 无 PROPOSED 任务 → 提示先跑 `/plan <FEATURE_ID>`。
-- 任务 `app_repo` 不在 `harnessspec.yml` → halt，plan 写错了。
+- 任务 `app_repo` 不在 `HarnessXP.yml` → halt，plan 写错了。
 - 老 worktree 残留 → 提示先 `sweep-worktrees.sh --dry-run` 看，决定清理或续跑。
 - 业务仓不在 default branch → 提示先 `git checkout <default>`。
 - 拓扑有环（`depends_on` 死锁）→ halt。

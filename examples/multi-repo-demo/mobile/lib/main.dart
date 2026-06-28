@@ -7,16 +7,16 @@ import 'api.dart';
 import 'task.dart';
 
 void main() {
-  runApp(const HarnessSpecDemoApp());
+  runApp(const HarnessXPDemoApp());
 }
 
-class HarnessSpecDemoApp extends StatelessWidget {
-  const HarnessSpecDemoApp({super.key});
+class HarnessXPDemoApp extends StatelessWidget {
+  const HarnessXPDemoApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'HarnessSpec demo',
+      title: 'HarnessXP demo',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
         useMaterial3: true,

@@ -15,7 +15,7 @@ and the phantom-merge guard.
 ## What this command does
 
 For every task with `APPROVED` (or `APPROVED_WITH_FOLLOWUPS`) in its
-verdict file, in the `release_order` declared in `harnessspec.yml`:
+verdict file, in the `release_order` declared in `HarnessXP.yml`:
 
 1. Rebase the feature branch onto the repo's current default.
 2. Merge `--no-ff` (preserve the feature branch in history).
@@ -25,13 +25,13 @@ verdict file, in the `release_order` declared in `harnessspec.yml`:
    `git merge` exits 0 but the branch tip is not actually in
    default — silent corruption of release state.)
 4. Optional build_check per repo (configurable in
-   `harnessspec.yml`).
+   `HarnessXP.yml`).
 5. Cleanup the worktree (only on MERGED, never on conflict).
 6. Append `--- Merged at: <sha> ---` to the handoff file.
 7. Update `tasks.yaml`: REVIEWED → MERGED, add `last_verification`.
 
 If `RELEASE_GATE=1` is set (the default), the script halts after
-each repo marked `release_gate: true` in `harnessspec.yml` and asks
+each repo marked `release_gate: true` in `HarnessXP.yml` and asks
 the user to run a smoke test before continuing. Use
 `RELEASE_GATE=0` (or `--no-gate`) to skip.
 
@@ -86,7 +86,7 @@ filename. This rule is what makes `collect-handoff.sh` and
 - A `RELEASE_GATE` repo has unverified changes since the last
   successful build. The script will refuse; the user must
   either run the build or pass `--no-gate`.
-- `harnessspec.yml`'s `release_order` is empty or has cycles.
+- `HarnessXP.yml`'s `release_order` is empty or has cycles.
 
 ## Recovery from a failed merge
 

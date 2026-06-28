@@ -1,6 +1,6 @@
 # Agent roles reference
 
-> The 6 agent roles that ship with HarnessSpec. Each one is a
+> The 6 agent roles that ship with HarnessXP. Each one is a
 > markdown file under `.claude/agents/`. Edit them to fit your
 > team. This document summarizes the role, the boundary, and
 > the typical failure modes.

@@ -1,4 +1,4 @@
-# Contributing to HarnessSpec
+# Contributing to HarnessXP
 
 > Thanks for being here. This document is short on purpose.
 
@@ -37,8 +37,8 @@ fixes), a PR is fine.
 ## Local setup
 
 ```bash
-git clone https://github.com/harnessspec/harnessspec.git
-cd harnessspec
+git clone https://github.com/HarnessXP/HarnessXP.git
+cd HarnessXP
 # you can read the source without Claude Code, but to test the
 # agents you need it: https://claude.com/claude-code
 ```

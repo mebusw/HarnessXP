@@ -15,7 +15,7 @@
 #   bash launch-agents.sh COURSE_LEARNING       # only matching tasks
 #   bash launch-agents.sh --parallel AUTH       # tmux, one window per agent
 #
-# Config: harnessspec.yml + .openspec/registry/{tasks,agents}.yaml
+# Config: HarnessXP.yml + .openspec/registry/{tasks,agents}.yaml
 # Dependencies: bash 3.2, git, python3, claude (Claude Code), tmux (parallel only)
 
 set -euo pipefail
@@ -25,7 +25,7 @@ ORCH_ROOT="$ROOT"
 TASKS="$ROOT/.openspec/registry/tasks.yaml"
 AGENTS="$ROOT/.openspec/registry/agents.yaml"
 PROMPTS_DIR="$ROOT/.claude/agents"
-CONFIG="$ROOT/harnessspec.yml"
+CONFIG="$ROOT/HarnessXP.yml"
 
 AGENT_TIMEOUT="${AGENT_TIMEOUT:-1800}"
 POST_LAUNCH_VALIDATE="${POST_LAUNCH_VALIDATE:-1}"
@@ -212,8 +212,8 @@ if new != text: p.write_text(new)
       validate_handoff "$TID" "$FEAT" || true
     else
       # write prompt + msg to files (so paths with spaces survive shell quoting)
-      local PROMPT_TMP="/tmp/harnessspec-prompt-$$-$TID.txt"
-      local MSG_TMP="/tmp/harnessspec-msg-$$-$TID.txt"
+      local PROMPT_TMP="/tmp/HarnessXP-prompt-$$-$TID.txt"
+      local MSG_TMP="/tmp/HarnessXP-msg-$$-$TID.txt"
       cp "$PROMPT" "$PROMPT_TMP"
       printf '%s' "$USER_MSG" > "$MSG_TMP"
       tmux new-window -n "$TID" -c "$ABS_WT" \

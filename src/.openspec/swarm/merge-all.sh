@@ -17,7 +17,7 @@
 #   AGENT_TIMEOUT=1800      # (used by launch-agents.sh, not here)
 #   SKIP_PHANTOM_GUARD=1    # NOT RECOMMENDED. Skip the ancestor check.
 #
-# Config: reads harnessspec.yml at the orchestrator root.
+# Config: reads HarnessXP.yml at the orchestrator root.
 # Dependencies: bash 3.2 (macOS default), git, python3.
 
 set -euo pipefail
@@ -25,7 +25,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 ORCH_ROOT="$ROOT"
 TASKS="$ROOT/.openspec/registry/tasks.yaml"
-CONFIG="$ROOT/harnessspec.yml"
+CONFIG="$ROOT/HarnessXP.yml"
 REVIEWS="$ROOT/.openspec/reviews"
 HANDOFF="$ROOT/.openspec/handoff"
 

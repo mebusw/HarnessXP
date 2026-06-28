@@ -1,4 +1,4 @@
-# HarnessSpec project configuration
+# HarnessXP project configuration
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # This file lives at the root of your orchestrator repository.
 # It is read by every script in .openspec/swarm/ and every slash command.

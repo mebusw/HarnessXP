@@ -10,19 +10,19 @@
 
 Honest answer: for a single repo, OpenSpec is excellent. Use it.
 
-HarnessSpec's contribution is multi-repo coordination. Three things
+HarnessXP's contribution is multi-repo coordination. Three things
 it adds that OpenSpec doesn't have:
 
 1. **A single source of truth for cross-repo contracts.** OpenSpec's
    spec lives in the repo it describes; if 3 repos share an API, you
-   have 3 racing specs. HarnessSpec puts the contract in the
+   have 3 racing specs. HarnessXP puts the contract in the
    orchestrator's `.openspec/shared/` and symlinks it into every
    consumer.
-2. **A release order.** `release_order` in `harnessspec.yml` makes
+2. **A release order.** `release_order` in `HarnessXP.yml` makes
    "merge backend first, then web, then mobile" explicit. OpenSpec
    has no concept of cross-repo merge ordering.
 3. **A phantom-merge guard.** `git merge --no-ff` can exit 0 even
-   when the merge target's HEAD has been reset. HarnessSpec's
+   when the merge target's HEAD has been reset. HarnessXP's
    `merge-all.sh` re-verifies with `git merge-base --is-ancestor`
    after every merge. This is 4 lines of bash; it will save you
    once in the life of your project, and that one time pays for
@@ -31,7 +31,7 @@ it adds that OpenSpec doesn't have:
 There's a `docs/why-not-openspec.md` in the repo with the long
 form. We're not anti-OpenSpec; we use its ideas. The two can
 coexist (OpenSpec for the spec discipline inside each repo,
-HarnessSpec for the cross-repo coordination).
+HarnessXP for the cross-repo coordination).
 
 ---
 
@@ -39,17 +39,17 @@ HarnessSpec for the cross-repo coordination).
 
 Different layer. LangChain / CrewAI / AutoGen are **agent
 orchestration frameworks** — they help you build a multi-agent
-system. HarnessSpec is an **engineering process harness** — it
+system. HarnessXP is an **engineering process harness** — it
 helps you ship multi-agent output across N git repos without
 drift, phantom merges, or lost state.
 
-You can use LangChain agents inside a HarnessSpec-managed repo.
+You can use LangChain agents inside a HarnessXP-managed repo.
 They're orthogonal. The question LangChain answers is "how do my
-agents talk to each other in-process?" The question HarnessSpec
+agents talk to each other in-process?" The question HarnessXP
 answers is "how do my agents' commits land in the right repos in
 the right order without breaking the contract?"
 
-If you have 1 repo, you don't need HarnessSpec. If you have 2+
+If you have 1 repo, you don't need HarnessXP. If you have 2+
 repos with shared contracts, LangChain doesn't help.
 
 ---
@@ -71,13 +71,13 @@ manipulation. It's ugly, but it works on every machine that has
 
 ---
 
-## "What about CI? Does HarnessSpec run tests?"
+## "What about CI? Does HarnessXP run tests?"
 
-No. Each of your business repos has its own CI. HarnessSpec
+No. Each of your business repos has its own CI. HarnessXP
 doesn't replace it; it runs alongside it.
 
-What HarnessSpec does add: an optional `build_check` per repo in
-`harnessspec.yml`. After a merge, if the repo declares
+What HarnessXP does add: an optional `build_check` per repo in
+`HarnessXP.yml`. After a merge, if the repo declares
 `build_check: npm test`, the merge orchestrator runs that
 command and halts on failure. This is a post-merge check, not a
 replacement for your CI.
@@ -162,7 +162,7 @@ Three reasons:
 3. **MIT is what serious engineering tools use.** PostgreSQL,
    Redis, nginx, React, Kubernetes. The pattern is well-known.
 
-If you want to use HarnessSpec in a closed-source product, you
+If you want to use HarnessXP in a closed-source product, you
 can. If you want to fork it and rebrand it, you can. We'd
 appreciate a heads-up in Discussions, but it's not required.
 

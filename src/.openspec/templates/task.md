@@ -9,7 +9,7 @@
 
 > **Feature**: <FEATURE>
 > **Owner**: <agent name, e.g. backend-coder>
-> **Repo**: <repo name from harnessspec.yml>
+> **Repo**: <repo name from HarnessXP.yml>
 > **Branch**: `feat/<feature>-<NNN>-<short-slug>`
 > **Depends on**: <list of TASK-IDs, or "none">
 

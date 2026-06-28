@@ -1,6 +1,6 @@
 # Slash commands reference
 
-> All 7 slash commands that ship with HarnessSpec. Each one is
+> All 7 slash commands that ship with HarnessXP. Each one is
 > a markdown file under `.claude/commands/`. Edit them to fit
 > your team.
 
@@ -33,7 +33,7 @@ See `.claude/commands/spec.md` for the full prompt.
 
 **Architect mode: plan**
 
-Reads `spec.md` + `harnessspec.yml`, produces:
+Reads `spec.md` + `HarnessXP.yml`, produces:
 - `plan.md` (rationale + release order)
 - `tasks.yaml` entries (one per task)
 - `task_file` per task (the worker's brief)
@@ -43,7 +43,7 @@ Slicing rules: each task touches one repo, ships as one PR,
 
 **Refuses if**:
 - The spec has 0 functional requirements
-- The repos in `harnessspec.yml` don't cover the spec's surface
+- The repos in `HarnessXP.yml` don't cover the spec's surface
 - The plan would need >20 tasks (that's a feature, not a sprint)
 
 See `.claude/commands/plan.md`.
@@ -61,7 +61,7 @@ Orchestration flow. 3 steps:
 
 **Refuses if**:
 - No PROPOSED tasks for this FEATURE
-- A task's `app_repo` is not in `harnessspec.yml`
+- A task's `app_repo` is not in `HarnessXP.yml`
 - Worktrees from a prior run still exist
 - A repo is not on its default branch
 

@@ -1,6 +1,6 @@
 openapi: 3.1.0
 info:
-  title: HarnessSpec Demo API
+  title: HarnessXP Demo API
   version: 0.1.0
   description: |
     Example OpenAPI contract used by the multi-repo demo
@@ -8,8 +8,8 @@ info:
     .openspec/shared/ and is the source of truth — workers
     `sync-shared.sh` to pull it into their repo.
   contact:
-    name: HarnessSpec demo
-    url: https://github.com/harnessspec/harnessspec
+    name: HarnessXP demo
+    url: https://github.com/HarnessXP/HarnessXP
   license:
     name: MIT
     url: https://opensource.org/licenses/MIT

@@ -1,6 +1,6 @@
 // src/server.js
 //
-// Demo backend for HarnessSpec. Implements the routes declared
+// Demo backend for HarnessXP. Implements the routes declared
 // in ../../orchestrator/.openspec/shared/openapi.yaml:
 //   GET  /api/health
 //   GET  /api/tasks

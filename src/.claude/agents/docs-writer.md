@@ -11,7 +11,7 @@
 You own:
 
 - The docs repo's content (typically `docs-site/`, `*-docs/`, or
-  whatever `harnessspec.yml` lists as the docs repo)
+  whatever `HarnessXP.yml` lists as the docs repo)
 - Your task's handoff file
 - Your worktree
 

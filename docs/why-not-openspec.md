@@ -1,8 +1,8 @@
 # Why not just use OpenSpec?
 
 > A direct comparison, written for the engineer who's already
-> using OpenSpec and wondering what HarnessSpec adds. The
-> short version: HarnessSpec is OpenSpec + multi-repo
+> using OpenSpec and wondering what HarnessXP adds. The
+> short version: HarnessXP is OpenSpec + multi-repo
 > coordination + a phantom-merge guard.
 
 ---
@@ -39,7 +39,7 @@ Multi-repo coordination. Specifically:
 5. **No macOS bash 3.2 compat.** OpenSpec's scripts use bash
    4+ features and break on default macOS shells.
 
-These are the 5 things HarnessSpec adds. If you don't need
+These are the 5 things HarnessXP adds. If you don't need
 any of them, OpenSpec is the right choice.
 
 ---
@@ -66,7 +66,7 @@ agent has to either:
 - Use OpenSpec's archive view (only sees the backend's
   changes, not the corresponding frontend changes)
 
-In HarnessSpec:
+In HarnessXP:
 
 ```
 orchestrator/
@@ -99,7 +99,7 @@ either:
 - Apply all changes in one go (no order)
 - Apply one at a time, manually coordinating
 
-In HarnessSpec, `release_order` in `harnessspec.yml` makes the
+In HarnessXP, `release_order` in `HarnessXP.yml` makes the
 order explicit. The `merge-all.sh` script walks the order, with
 optional `release_gate: true` halts between repos. This is the
 **2nd** thing you discover you needed, after you've shipped
@@ -115,7 +115,7 @@ target's HEAD has been reset. The branch tip is in the working
 tree, the merge succeeds, the script logs success — but the
 commit isn't in `default`. Next deploy ships stale code.
 
-HarnessSpec's `merge-all.sh` re-verifies with
+HarnessXP's `merge-all.sh` re-verifies with
 `git merge-base --is-ancestor <feature-sha> <default-sha>`
 after every merge. If the verification fails, the merge is
 rolled back. This is 4 lines of bash. It will save you once
@@ -134,7 +134,7 @@ ones, the agent doesn't know that:
   asking
 - Mobile agents should not bump the SDK version
 
-HarnessSpec has 6 specialized agents (architect, backend-coder,
+HarnessXP has 6 specialized agents (architect, backend-coder,
 web-coder, mobile-coder, docs-writer, reviewer) with explicit
 "you may not do X" rules. The agents are smaller, more
 disciplined, and produce more consistent output.
@@ -149,7 +149,7 @@ to switch to GPL v3). If you write scripts in bash 4 syntax
 (`declare -A`, `mapfile`, etc.), they break on the laptops of
 30% of your users.
 
-HarnessSpec's scripts work on bash 3.2. They've been tested on
+HarnessXP's scripts work on bash 3.2. They've been tested on
 the default macOS shell. The convention is: bash for control
 flow, `python3 -c "..."` for YAML parsing. Ugly, but it works
 everywhere.
@@ -163,17 +163,17 @@ everywhere.
 | 1 repo, no cross-cutting concerns | OpenSpec |
 | 1 repo, complex internal contracts | OpenSpec |
 | 2-3 repos, no shared contracts | OpenSpec per repo |
-| 2+ repos with shared API surface | **HarnessSpec** |
-| 5+ repos with release coordination | **HarnessSpec** + custom release-manager agent |
+| 2+ repos with shared API surface | **HarnessXP** |
+| 5+ repos with release coordination | **HarnessXP** + custom release-manager agent |
 | 1 repo, regulated industry | OpenSpec + your ALM tool |
 
 There's nothing wrong with using both: OpenSpec for the spec
-discipline inside each repo, HarnessSpec for the cross-repo
+discipline inside each repo, HarnessXP for the cross-repo
 coordination. The two are complementary, not competing.
 
 ---
 
-## A migration path: from OpenSpec to HarnessSpec
+## A migration path: from OpenSpec to HarnessXP
 
 If you already have OpenSpec in N repos and want to add
 multi-repo coordination:
@@ -184,11 +184,11 @@ multi-repo coordination:
    `.openspec/shared/`.
 3. In each other repo, add `shared/` as a symlink to the
    orchestrator's `.openspec/shared/`.
-4. Replace your apply flow with HarnessSpec's `/swarm` +
+4. Replace your apply flow with HarnessXP's `/swarm` +
    `/review` + `/merge`.
 5. Keep OpenSpec's archive if you like it; it's a separate
-   folder. The 4-state machine in HarnessSpec is for tasks,
+   folder. The 4-state machine in HarnessXP is for tasks,
    not for proposals.
 
 The two can coexist. Most teams run OpenSpec for the spec
-discipline and HarnessSpec for the cross-repo coordination.
+discipline and HarnessXP for the cross-repo coordination.

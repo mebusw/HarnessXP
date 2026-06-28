@@ -1,7 +1,7 @@
-# HarnessSpec 3-repo demo
+# HarnessXP 3-repo demo
 
 A minimal end-to-end demo: one orchestrator + three business
-repos (backend, web, mobile), wired together by the HarnessSpec
+repos (backend, web, mobile), wired together by the HarnessXP
 shared contract.
 
 ## What's here
@@ -31,7 +31,7 @@ The demo implements a single feature end-to-end: list tasks.
   `tasks.yaml` state machine
 
 It's the smallest possible multi-repo feature that exercises
-every part of HarnessSpec: a shared contract, N consumers, a
+every part of HarnessXP: a shared contract, N consumers, a
 state machine, a release order.
 
 ## How to run it
@@ -76,10 +76,10 @@ The Android emulator reaches the host at `10.0.2.2:3000`. The
 iOS simulator can use `localhost:3000`. Override with
 `--dart-define=API_BASE=http://host:port` if needed.
 
-## How to run the HarnessSpec workflow
+## How to run the HarnessXP workflow
 
 This demo's purpose is to show the file structure. To
-exercise the full HarnessSpec flow, you'd:
+exercise the full HarnessXP flow, you'd:
 
 1. Drop the framework's `src/.openspec/` and `src/.claude/`
    into `orchestrator/`

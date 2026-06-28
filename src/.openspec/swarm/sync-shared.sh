@@ -2,7 +2,7 @@
 # .openspec/swarm/sync-shared.sh
 #
 # Pull orchestrator's .openspec/shared/* into each business repo's
-# shared_target (configured in harnessspec.yml).
+# shared_target (configured in HarnessXP.yml).
 #
 # Usage:
 #   bash sync-shared.sh <repo-name>            # one repo
@@ -10,7 +10,7 @@
 #   bash sync-shared.sh --check all            # verify only, don't write
 #   bash sync-shared.sh --check <repo-name>    # verify one
 #
-# The destination path is repos[].shared_target from harnessspec.yml.
+# The destination path is repos[].shared_target from HarnessXP.yml.
 # Typical values: src/shared (Node/RN), lib/shared (Flutter).
 #
 # Dependencies: bash 3.2, no Python.
@@ -20,7 +20,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 ORCH_ROOT="$ROOT"
 SHARED_SRC="$ORCH_ROOT/.openspec/shared"
-CONFIG="$ORCH_ROOT/harnessspec.yml"
+CONFIG="$ORCH_ROOT/HarnessXP.yml"
 
 if [ ! -d "$SHARED_SRC" ]; then
   echo "✗ no shared contracts at $SHARED_SRC" >&2
@@ -44,7 +44,7 @@ if [ ${#TARGETS[@]} -eq 0 ]; then
 Usage: $0 [--check] {<repo-name>|all}
 
   --check    verify contracts are in sync, do not write
-  all        iterate every repo in harnessspec.yml
+  all        iterate every repo in HarnessXP.yml
 EOF
   exit 1
 fi
@@ -85,7 +85,7 @@ sync_one() {
   rpath="$(repo_path "$target")"
   rtarget="$(repo_shared_target "$target")"
   if [ -z "$rpath" ] || [ -z "$rtarget" ]; then
-    echo "  ✗ $target: missing path or shared_target in harnessspec.yml" >&2
+    echo "  ✗ $target: missing path or shared_target in HarnessXP.yml" >&2
     return 1
   fi
   local dst="$ORCH_ROOT/$rpath/$rtarget"

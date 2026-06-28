@@ -45,7 +45,7 @@ cat .openspec/templates/review.md
 校验输入：
 
 - `<TASK-ID>` 格式 `<FEATURE>-<N>`（如 `USER_AUTH-008`）
-- `<app-repo>` ∈ `harnessspec.yml` 的 `repos[].name`，**且不是 orchestrator 自己**
+- `<app-repo>` ∈ `HarnessXP.yml` 的 `repos[].name`，**且不是 orchestrator 自己**
   （orchestrator 仓不走 hotfix；orchestrator 改动走普通 PR）
 - `<commit-sha>` 是 40 位 hex，且
   ```bash
@@ -187,7 +187,7 @@ retroactive 路径判断依据：<一句串 4 个核心 ✅ 条件>"
 ## 何时拒绝
 
 - `<TASK-ID>` 格式不对（不是 `<FEATURE>-<N>`）→ 报错退出
-- `<app-repo>` 不在 `harnessspec.yml` 的 repos 里，或就是 orchestrator 自己 → 报错退出
+- `<app-repo>` 不在 `HarnessXP.yml` 的 repos 里，或就是 orchestrator 自己 → 报错退出
 - `<commit-sha>` 不存在 / 不是 40 位 hex / 在 `<app-repo>` 找不到 → 报错退出
 - 改动 > 5 文件（`git show --name-only <commit-sha> | wc -l` > 5）→ 报错"请走正规 `/plan → /swarm` 流程"
 - 跨仓（diff 含多仓）→ 报错"跨仓 hotfix 风险太高，必须走正规流程"

@@ -1,7 +1,7 @@
-# Legacy migration: adopting HarnessSpec on existing code
+# Legacy migration: adopting HarnessXP on existing code
 
 > You have N business repos with working code. You want to put
-> HarnessSpec on top. This is the most common adoption path and
+> HarnessXP on top. This is the most common adoption path and
 > the most failure-prone. The 6 iron rules below are the ones
 > we wish we'd known before we tried.
 
@@ -32,7 +32,7 @@ Each rule has a "what to do" section below.
 
 ## Rule 1: Freeze the baseline
 
-**The trap**: you start using HarnessSpec, and within a week
+**The trap**: you start using HarnessXP, and within a week
 two "trivial" PRs land directly on `main` because the
 orchestrator wasn't watching them. Now the baseline is unclear
 and the orchestrator's view of the world is wrong.
@@ -42,15 +42,15 @@ and the orchestrator's view of the world is wrong.
    `main` as "the baseline". This is a regular git tag:
    ```bash
    cd <repo>
-   git tag baseline-pre-harnessspec
+   git tag baseline-pre-HarnessXP
    git push --tags
    ```
 2. From this point on, **every change goes through a
-   HarnessSpec-managed branch**. Direct commits to `main`
+   HarnessXP-managed branch**. Direct commits to `main`
    are off-limits.
 3. If a hotfix is needed, use `/hotfix` — it skips the spec
    chain but still goes through the merge orchestrator.
-4. The `baseline-pre-harnessspec` tag stays forever. It's the
+4. The `baseline-pre-HarnessXP` tag stays forever. It's the
    reference point for "what was there before".
 
 The /goal command is intentionally not a script — it's a
@@ -159,7 +159,7 @@ that fails in production.
    handlers / model methods."
 
 This audit is a 2-3 day exercise. It's the most important
-adoption step. The first FEATURE after HarnessSpec adoption
+adoption step. The first FEATURE after HarnessXP adoption
 should be "fill the gaps from the contract audit", not a
 new feature. Otherwise the new feature ships on top of stubs.
 
@@ -181,7 +181,7 @@ your "Allowed files".
      - name: legacy
        description: |
          DO NOT MODIFY. These routes are pinned to the
-         pre-HarnessSpec baseline. New work goes in
+         pre-HarnessXP baseline. New work goes in
          the v2 tag group. See docs/legacy-migration.md
          rule 5.
    ```
@@ -191,7 +191,7 @@ your "Allowed files".
 3. The agent system prompts should include a "do not refactor
    code outside your task" rule. The reviewer's checklist
    should include "no opportunistic refactoring".
-4. After a quarter of stable HarnessSpec operation, the legacy
+4. After a quarter of stable HarnessXP operation, the legacy
    tags can be removed one by one. Until then, they are
    load-bearing.
 
@@ -248,7 +248,7 @@ Putting it all together, the order is:
 
 1. **Day 1-2**: Initialize the orchestrator with `bin/init`.
    Generate `CLAUDE.md` in each business repo. Add the
-   `baseline-pre-harnessspec` tag.
+   `baseline-pre-HarnessXP` tag.
 2. **Day 3-7**: Contract audit. Inventory routes, derive
    `openapi.yaml`, fill `contract-checklist.yaml` with
    verification status. **No new code yet.**
@@ -269,10 +269,10 @@ discipline from days 1-14 is what makes the 15th day safe.
 
 ## What the migration is NOT
 
-- **It's not a rewrite.** HarnessSpec wraps your existing
+- **It's not a rewrite.** HarnessXP wraps your existing
   repos. You don't fork them. You don't re-architect them.
-  The `baseline-pre-harnessspec` tag marks what was there
-  before; everything after that tag is HarnessSpec-managed.
+  The `baseline-pre-HarnessXP` tag marks what was there
+  before; everything after that tag is HarnessXP-managed.
 - **It's not a freeze on new features.** You can ship new
   product features in parallel with the migration. The
   migration is "wrap the existing repos"; the new features
@@ -299,12 +299,12 @@ Common reasons:
 - The team can't agree on the orchestrator's owner. Pick a
   tech lead. The orchestrator is just a git repo; one person
   has merge rights.
-- An existing PR is mid-review when you adopt HarnessSpec.
+- An existing PR is mid-review when you adopt HarnessXP.
   Finish the PR on the side branch, merge it manually, then
-  start using HarnessSpec for the next feature.
+  start using HarnessXP for the next feature.
 
 The migration is reversible up to the point where you've
-deleted the legacy tags. After that, removing HarnessSpec
+deleted the legacy tags. After that, removing HarnessXP
 means "merge the orchestrator into one of the business repos"
 or "keep all the repos and stop using the orchestrator". Both
 are possible; neither is fun.

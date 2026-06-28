@@ -6,11 +6,11 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:harnessspec_demo_mobile/main.dart';
+import 'package:HarnessXP_demo_mobile/main.dart';
 
 void main() {
   testWidgets('empty task list shows the empty state', (tester) async {
-    await tester.pumpWidget(const HarnessSpecDemoApp());
+    await tester.pumpWidget(const HarnessXPDemoApp());
     // initial state: CircularProgressIndicator
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
   });

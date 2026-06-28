@@ -1,4 +1,4 @@
-# HarnessSpec
+# HarnessXP
 
 [EN](README.md) | 简体中文
 
@@ -22,7 +22,7 @@
 3. **幽灵 merge**：merge 命令 exit 0，但 branch tip 实际没进 main。
    下次部署发的是旧代码。
 
-**HarnessSpec** 是一个**驾驭框架**（harness）——一组约定、脚本、agent
+**HarnessXP** 是一个**驾驭框架**（harness）——一组约定、脚本、agent
 prompt——让多仓 AI 编码变得可控。它不发明新语言，是包在你仓外的
 "操作纪律"。
 
@@ -30,7 +30,7 @@ prompt——让多仓 AI 编码变得可控。它不发明新语言，是包在�
 
 ## 3 张图说清
 
-| | 单仓（Claude Code 原生） | 单仓（OpenSpec） | **多仓（HarnessSpec）** |
+| | 单仓（Claude Code 原生） | 单仓（OpenSpec） | **多仓（HarnessXP）** |
 |---|---|---|---|
 | 仓数 | 1 | 1 | **N（你来定）** |
 | Spec 落在 | `CLAUDE.md` | `.openspec/` | **独立的 orchestrator 仓** |
@@ -39,7 +39,7 @@ prompt——让多仓 AI 编码变得可控。它不发明新语言，是包在�
 | 状态机 | 临时约定 | 4 态 | **4 态强制推进** |
 | Release 协调 | 无 | 无 | **按顺序 + gate** |
 
-> HarnessSpec 是"我的项目其实有 3 个仓"时的解药。
+> HarnessXP 是"我的项目其实有 3 个仓"时的解药。
 
 ---
 
@@ -47,12 +47,12 @@ prompt——让多仓 AI 编码变得可控。它不发明新语言，是包在�
 
 ```bash
 # 1. 拉框架
-git clone https://github.com/harnessspec/harnessspec.git
-cd harnessspec
+git clone https://github.com/HarnessXP/HarnessXP.git
+cd HarnessXP
 
 # 2. 初始化新项目（在干净父目录）
 mkdir my-project && cd my-project
-../harnessspec/bin/init \
+../HarnessXP/bin/init \
   --name my-project \
   --repo backend:../backend:service:node \
   --repo web:../web:web:react \
@@ -80,22 +80,22 @@ claude
 
 ## 什么时候用
 
-✅ **适合 HarnessSpec**：
+✅ **适合 HarnessXP**：
 - 你有 2+ 个仓需要一起（或按序）发版
 - 不同团队负责不同仓但共享 API
 - 你已经被"agent 写的代码漂离 spec"咬过
 - 你需要随时能回答"feature X 在哪些仓还有未发版的工作？"
 
-❌ **不适合 HarnessSpec**：
+❌ **不适合 HarnessXP**：
 - 你是单仓——直接用 `CLAUDE.md` + Claude Code 原生
 - 跨仓改动 < 10%——开销不值
 - 业务仓之间没有共享契约
 
 ---
 
-## 为什么是 HarnessSpec（而不是 OpenSpec / Superpowers）
+## 为什么是 HarnessXP（而不是 OpenSpec / Superpowers）
 
-最简短的回答：HarnessSpec 是 OpenSpec 跨不了仓、Superpowers 又太重
+最简短的回答：HarnessXP 是 OpenSpec 跨不了仓、Superpowers 又太重
 之后，自然长出来的框架。
 
 ### 起源
@@ -140,7 +140,7 @@ Superpowers 我们也试过。两条理由弃用：
    过分了。配上 `opsx-apply` 或 `superpowers:execute-plan`，写出来的
    代码一堆 bug，理解与排查的成本非常高。
 
-OpenSpec 的设计其实已经走完了，弱点在 executor。HarnessSpec 把
+OpenSpec 的设计其实已经走完了，弱点在 executor。HarnessXP 把
 OpenSpec 的 spec 纪律留下，把 executor 换成更小的、专精的 agent。
 
 ### 哪些开源、哪些不开源
@@ -164,7 +164,7 @@ OpenSpec 的 spec 纪律留下，把 executor 换成更小的、专精的 agent�
 
 ## 跟同类对比
 
-| | Claude Code 原生 | OpenSpec / spec-kit | SuperXP | **HarnessSpec** |
+| | Claude Code 原生 | OpenSpec / spec-kit | SuperPower | **HarnessXP** |
 |---|---|---|---|---|
 | 多仓 | ❌ | ❌ | ❌ | **✅** |
 | SDD 纪律 | 松 | 严（单仓） | 轻 | **严（多仓）** |
@@ -181,7 +181,7 @@ OpenSpec 的 spec 纪律留下，把 executor 换成更小的、专精的 agent�
 ## 盒子里有什么
 
 ```
-harnessspec/
+HarnessXP/
 ├── bin/                  CLI 工具（init, install, sanitize, lint）
 ├── src/                  框架本体（装到你的 orchestrator 里）
 │   ├── .claude/          7 个 slash command + 6 个 agent prompt
@@ -221,7 +221,7 @@ PROPOSED ──▶ IN_PROGRESS ──▶ REVIEWED ──▶ MERGED
 
 ---
 
-## 在遗留代码上接入 HarnessSpec
+## 在遗留代码上接入 HarnessXP
 
 如果你的 N 个业务仓已经有一堆代码，先读
 [`docs/legacy-migration.md`](docs/legacy-migration.md)。6 条铁律：
@@ -239,7 +239,7 @@ PROPOSED ──▶ IN_PROGRESS ──▶ REVIEWED ──▶ MERGED
 
 ## 商业支持 & 咨询
 
-HarnessSpec 是开源的。它也是一个真实的产品类别：每个多仓团队最终
+HarnessXP 是开源的。它也是一个真实的产品类别：每个多仓团队最终
 都需要一个踩过这些坑的专家（幽灵 merge、契约漂移、session 中断、
 macOS bash 3.2 不兼容、命名 fallback 腐烂）。框架给你纪律，我们给
 你上手速度。
@@ -247,12 +247,12 @@ macOS bash 3.2 不兼容、命名 fallback 腐烂）。框架给你纪律，我�
 **Jacky Shen**（[GitHub](https://github.com/jackyshen7) ·
 [LinkedIn](https://linkedin.com/in/jackyshen7)）提供：
 
-- **2 天驻场工作坊**——你的团队走的时候 HarnessSpec 已经在你仓里跑起来
+- **2 天驻场工作坊**——你的团队走的时候 HarnessXP 已经在你仓里跑起来
 - **架构 review**——半天，看你现有多仓 SDD 设置
 - **按小时 troubleshooting**——swarm 走偏时
 
 📧 联系我：开一个带 `consulting` 标签的 issue，或发邮件
-[support@harnessspec.org](mailto:support@harnessspec.org)（占位）
+[support@HarnessXP.org](mailto:support@HarnessXP.org)（占位）
 
 > 框架免费，经验不免费。这是有意为之。
 

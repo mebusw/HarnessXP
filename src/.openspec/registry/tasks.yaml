@@ -7,7 +7,7 @@
 #   id          : <FEATURE>-<NNN>          e.g. USER_AUTH-001
 #   feature     : <FEATURE>                same as the FEATURE folder
 #   owner       : <agent>                  from agents.yaml
-#   app_repo    : <repo name>              from harnessspec.yml
+#   app_repo    : <repo name>              from HarnessXP.yml
 #   branch      : feat/<feature>-<NNN>-<slug>
 #   worktree    : relative path            created by create-worktrees.sh
 #   task_file   : path to the per-task brief (relative to orchestrator root)

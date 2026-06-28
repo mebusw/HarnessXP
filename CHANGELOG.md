@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to HarnessSpec are documented here. The
+All notable changes to HarnessXP are documented here. The
 format is based on [Keep a Changelog](https://keepachangelog.com/),
 and this project adheres to
 [Semantic Versioning](https://semver.org/).
@@ -10,7 +10,7 @@ and this project adheres to
 ## [0.1.0] - 2026-06-28
 
 ### Added
-- Initial open-source release of HarnessSpec.
+- Initial open-source release of HarnessXP.
 - A multi-repo Spec-Driven Development harness for multi-agent
   AI coding. One source of truth, N independent repos, M
   coordinated agents.
@@ -28,7 +28,7 @@ and this project adheres to
 - 3 registry examples in `src/.openspec/registry/`:
   `tasks.yaml`, `agents.yaml`, `contract-checklist.yaml`
 - 3 JSON schemas in `schemas/`:
-  `harnessspec.schema.json`, `tasks.schema.json`,
+  `HarnessXP.schema.json`, `tasks.schema.json`,
   `agents.schema.json`
 - 9 docs in `docs/`:
   `quickstart.md`, `architecture.md`, `state-machine.md`,
@@ -68,6 +68,6 @@ and this project adheres to
   section.
 - **Agent subagent invocations are now explicit** in `/spec`,
   `/plan`, `/swarm`, `/review`, `/hotfix`: each command shows the
-  full input contract (spec全文, plan-template, harnessspec.yml,
+  full input contract (spec全文, plan-template, HarnessXP.yml,
   current registry) that the subagent receives.
 - **`/swarm` documents umbrella task auto-dispatch** in step 8.

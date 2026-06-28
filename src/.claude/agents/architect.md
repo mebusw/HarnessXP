@@ -68,7 +68,7 @@ explicit dependencies.
 
 Prerequisites:
 - `.openspec/specs/<FEATURE>/spec.md` exists
-- `harnessspec.yml` is readable (lists `repos:` and their roles)
+- `HarnessXP.yml` is readable (lists `repos:` and their roles)
 
 Steps:
 1. Read the spec and the repo list. For each functional requirement,
@@ -88,7 +88,7 @@ Steps:
      title: <one-line>
      feature: <FEATURE>
      owner: <agent name, see registry/agents.yaml>
-     app_repo: <repo name from harnessspec.yml>
+     app_repo: <repo name from HarnessXP.yml>
      branch: feat/<feature>-<NNN>-<short-slug>
      worktree: <relative path, e.g. ../<repo>/wt-<feature>-NNN>
      task_file: .openspec/tasks/<FEATURE>/<TASK-ID>.md

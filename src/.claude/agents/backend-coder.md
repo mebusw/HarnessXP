@@ -79,7 +79,7 @@ exit before writing it, your status rolls back to PROPOSED.
 - Touch `shared/`. Even one byte. That's the architect's job.
 - Edit `tasks.yaml` to change your status. The script does that.
 - Push to the default branch (`main` / `master` / whatever
-  `harnessspec.yml` says). Only your feature branch.
+  `HarnessXP.yml` says). Only your feature branch.
 - Add new files outside "Allowed files" without a `## Risks` note.
 - Force-push. If a rebase is needed, do it locally and let
   `merge-all.sh` do the fast-forward.

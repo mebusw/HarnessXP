@@ -146,7 +146,7 @@ The tool-ownership rule means:
   reviewer approved it, not that the code is bug-free. The
   reviewer is one pair of eyes. Your CI is the next gate.
 - **It doesn't tell you what's deployed.** MERGED ≠ deployed.
-  HarnessSpec stops at merge.
+  HarnessXP stops at merge.
 - **It doesn't tell you the task is "really" done.** The
   worker may have written a handoff that says READY_FOR_REVIEW
   but the diff is empty (a bug we have not fully defended
@@ -184,7 +184,7 @@ while TASK-002 is still IN_PROGRESS).
 
 Allowed but discouraged. If both touch the same file, the
 worker for TASK-002 must rebase onto TASK-001's branch before
-their handoff lands. The release order in `harnessspec.yml`
+their handoff lands. The release order in `HarnessXP.yml`
 should make this explicit.
 
 ### 6.3 A task that the worker can't finish
@@ -204,4 +204,4 @@ Human reassigns.
 
 The orchestrator is just a git repo. Make the change on a
 branch, get it reviewed (in the normal GitHub way), merge. No
-HarnessSpec machinery needed for self-modification.
+HarnessXP machinery needed for self-modification.

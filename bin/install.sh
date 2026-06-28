@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# bin/install — Copy the HarnessSpec framework into an existing orchestrator dir.
+# bin/install — Copy the HarnessXP framework into an existing orchestrator dir.
 #
 # Usage:
 #   bin/install --target <dir>          # default: ./orchestrator
@@ -29,7 +29,7 @@ Options:
 
 What it does:
   Copies src/.claude/, src/.openspec/, src/CLAUDE.md, src/templates/
-  from the HarnessSpec repo into <dir>/. Does NOT touch business repos.
+  from the HarnessXP repo into <dir>/. Does NOT touch business repos.
 EOF
 }
 
@@ -46,7 +46,7 @@ TARGET="${TARGET:-./orchestrator}"
 
 if [ ! -d "$SCRIPT_DIR/src" ]; then
   echo "✗ src/ not found at $SCRIPT_DIR/src" >&2
-  echo "  Are you running this from inside the HarnessSpec repo?" >&2
+  echo "  Are you running this from inside the HarnessXP repo?" >&2
   exit 1
 fi
 
@@ -75,7 +75,7 @@ copy_dir() {
 }
 
 echo ""
-echo "▶ Installing HarnessSpec framework into: $TARGET"
+echo "▶ Installing HarnessXP framework into: $TARGET"
 echo ""
 
 copy_dir "$SCRIPT_DIR/src/.claude" "$TARGET/.claude"
@@ -99,7 +99,7 @@ echo ""
 echo "✓ install complete"
 echo ""
 echo "Next steps:"
-echo "  1. Edit $TARGET/harnessspec.yml with your repo list"
+echo "  1. Edit $TARGET/HarnessXP.yml with your repo list"
 echo "  2. Drop your shared contracts into $TARGET/.openspec/shared/"
 echo "  3. Run: bash $TARGET/.openspec/swarm/sync-shared.sh all"
 echo ""

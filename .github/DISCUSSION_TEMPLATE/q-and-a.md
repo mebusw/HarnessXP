@@ -9,6 +9,6 @@
 
 ## Environment
 
-- harnessspec.yml: <paste or link>
+- HarnessXP.yml: <paste or link>
 - bash version: <version>
 - OS: <macOS / Linux / version>

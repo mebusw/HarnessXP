@@ -26,7 +26,7 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash, TodoWrite, AskUserQuestion
    ```
 2. **预检**：
    - `.openspec/specs/<FEATURE_ID>/spec.md` 是否已存在？已存在则问用户 **replace / 追加 / 终止**。
-   - `harnessspec.yml` 是否存在？不存在则报"先跑 `bin/init`"。
+   - `HarnessXP.yml` 是否存在？不存在则报"先跑 `bin/init`"。
 3. **澄清问题**：brief 太薄则问 1-3 个澄清问题（6W：who/what/when/where/why/how，
    大多数 brief 缺 "who" 和 "out of scope"）。
 4. **加载 architect 角色**：把 `.claude/agents/architect.md` 作为 system 约束读入，
@@ -57,9 +57,9 @@ spec 阶段**不**拆任务（plan 阶段才拆）、**不**改 `shared/`（cont
 ## 何时拒绝
 
 - brief 是 "fix bug X"（无 scope）→ 引导走 `/hotfix <TASK-ID> <app-repo> <commit-sha>`。
-- brief 只涉及 1 个仓且无 cross-repo coupling → 提示 HarnessSpec overkill，用 Claude Code native。
+- brief 只涉及 1 个仓且无 cross-repo coupling → 提示 HarnessXP overkill，用 Claude Code native。
 - brief 长过 1 段 → 让用户先拆。
-- `harnessspec.yml` 不存在 → 报"先跑 `bin/init`"。
+- `HarnessXP.yml` 不存在 → 报"先跑 `bin/init`"。
 - `.openspec/specs/<FEATURE_ID>/spec.md` 已存在且用户没明确说 "replace" → 终止。
 
 ## 输出

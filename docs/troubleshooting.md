@@ -103,7 +103,7 @@ in-progress work.
 has a cycle.
 
 **What to do**:
-1. Open `harnessspec.yml`
+1. Open `HarnessXP.yml`
 2. The `release_order:` field should list the repo names in
    merge order. Each name must match a `repos[].name` entry.
 3. If you have `repos: [A, B, C]` and the order matters,

@@ -26,7 +26,7 @@ spec by ID (FR-1, FR-2, ...).>
 ## Release order
 
 <The merge order. This MUST be the same as `release_order` in
-`harnessspec.yml` for this FEATURE.>
+`HarnessXP.yml` for this FEATURE.>
 
 1. **<TASK-ID>** in `<repo>` — <one-line summary>
    - Touches FR-1, FR-2
