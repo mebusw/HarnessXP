@@ -11,7 +11,7 @@ EN | [简体中文](README.zh-cn.md)
 ---
 ## Blueprint
 
-Methodology     ← Harness Engineering       
+Methodology     ← Harness Engineering by [AI Native Scrum Guides](https://github.com/mebusw/ai-native-scrum-guides)
 
 HarnessXP       ← Framework
 
