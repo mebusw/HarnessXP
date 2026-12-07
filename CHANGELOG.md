@@ -7,6 +7,8 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-07
+
 ### Fixed
 - `merge-all.sh` now recognizes the canonical `**Verdict**: APPROVED`
   and `APPROVED_WITH_FOLLOWUPS` verdicts (older `## Verdict` forms
