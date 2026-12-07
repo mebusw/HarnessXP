@@ -282,7 +282,7 @@ traps (phantom merge, contract drift, session interrupt, macOS bash 3.2
 incompatibility, naming fallback rot). The framework gives you the
 discipline; we give you the ramp-up.
 
-**Jacky Shen** ([GitHub](https://github.com/mebusw) · [LinkedIn](https://www.linkedin.com/in/shenjacky/))
+**Jacky Shen** ([Website](https://jackyshen.com) · [GitHub](https://github.com/mebusw) · [LinkedIn](https://www.linkedin.com/in/shenjacky/))
 is a Scrum Alliance Certified Scrum Trainer (CST) and an
 internationally LIFT-certified FDE consultant. He offers:
 

@@ -8,9 +8,9 @@ and this project adheres to
 ## [Unreleased]
 
 ### Documentation
-- Update the author's GitHub and LinkedIn URLs and add his Scrum
-  Alliance Certified Scrum Trainer (CST) and LIFT-certified FDE
-  consultant credentials.
+- Update the author's website, GitHub, and LinkedIn links, and add
+  his Scrum Alliance Certified Scrum Trainer (CST) and
+  LIFT-certified FDE consultant credentials.
 
 ## [0.2.0] - 2026-12-07
 
