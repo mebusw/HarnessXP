@@ -255,7 +255,7 @@ HarnessXP 是开源的。它也是一个真实的产品类别：每个多仓团�
 macOS bash 3.2 不兼容、命名 fallback 腐烂）。框架给你纪律，我们给
 你上手速度。
 
-**Jacky Shen**（[GitHub](https://github.com/jackyshen7) ·
+**Jacky Shen**（[GitHub](https://github.com/mebusw) ·
 [LinkedIn](https://www.linkedin.com/in/shenjacky/)）是 Scrum Alliance
 认证的 CST（Certified Scrum Trainer）敏捷讲师，也是国际 LIFT 认证的
 FDE 顾问。提供：
