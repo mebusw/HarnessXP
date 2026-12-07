@@ -256,7 +256,9 @@ macOS bash 3.2 不兼容、命名 fallback 腐烂）。框架给你纪律，我�
 你上手速度。
 
 **Jacky Shen**（[GitHub](https://github.com/jackyshen7) ·
-[LinkedIn](https://linkedin.com/in/jackyshen7)）提供：
+[LinkedIn](https://www.linkedin.com/in/shenjacky/)）是 Scrum Alliance
+认证的 CST（Certified Scrum Trainer）敏捷讲师，也是国际 LIFT 认证的
+FDE 顾问。提供：
 
 - **2 天驻场工作坊**——你的团队走的时候 HarnessXP 已经在你仓里跑起来
 - **架构 review**——半天，看你现有多仓 SDD 设置

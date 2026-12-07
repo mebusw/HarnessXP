@@ -282,8 +282,9 @@ traps (phantom merge, contract drift, session interrupt, macOS bash 3.2
 incompatibility, naming fallback rot). The framework gives you the
 discipline; we give you the ramp-up.
 
-**Jacky Shen** ([GitHub](https://github.com/jackyshen7) · [LinkedIn](https://linkedin.com/in/jackyshen7))
-offers:
+**Jacky Shen** ([GitHub](https://github.com/jackyshen7) · [LinkedIn](https://www.linkedin.com/in/shenjacky/))
+is a Scrum Alliance Certified Scrum Trainer (CST) and an
+internationally LIFT-certified FDE consultant. He offers:
 
 - **2-day onsite workshop** — your team leaves with HarnessXP running
   on your real repos
