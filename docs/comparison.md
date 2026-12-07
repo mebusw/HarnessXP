@@ -155,8 +155,8 @@ as features need them.
 
 ### From OpenSpec
 
-Run OpenSpec in each repo, with `shared/` symlinked to the
-orchestrator's `.openspec/shared/`. The 4-state machine is the
+Run OpenSpec in each repo, with `shared/` synced from the
+orchestrator's `.openspec/shared/` by `sync-shared.sh`. The 4-state machine is the
 same; the agent prompts are different.
 
 ### From hand-rolled

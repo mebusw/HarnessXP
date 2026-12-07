@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Thin wrapper so both `bin/init` and `bin/init.sh` work.
+exec "$(cd "$(dirname "$0")" && pwd)/init.sh" "$@"

@@ -64,27 +64,27 @@ each business repo.
 
 **Usage**:
 ```bash
-bash .openspec/swarm/sync-shared.sh all
-bash .openspec/swarm/sync-shared.sh <repo-name>
-bash .openspec/swarm/sync-shared.sh --check
+bash .openspec/swarm/sync-shared.sh                # all repos (default)
+bash .openspec/swarm/sync-shared.sh <repo-name>    # one repo
+bash .openspec/swarm/sync-shared.sh --check [all|<repo-name>]
 ```
 
 **Modes**:
-- `all` (default) — sync to every repo in `HarnessXP.yml`
+- no argument or `all` — sync to every repo in `HarnessXP.yml`
 - `<repo-name>` — sync to one repo
 - `--check` — show diff without writing (CI-friendly)
 
 **What it does**:
-- For each target repo, either:
-  - Creates a `shared/` symlink pointing at the orchestrator's
-    `.openspec/shared/`, OR
-  - Copies the files (if the repo is on a different machine)
+- For each target repo, copies the contracts listed in
+  `shared_contracts` from the orchestrator's `.openspec/shared/`
+  into the repo's `shared_target` directory (e.g. `src/shared`)
+- Warns before overwriting a file that has drifted
 - Honors each repo's `shared_target` from `HarnessXP.yml`
 
 **Failure modes**:
 - `shared_target` is outside the repo dir → halt
-- The orchestrator's `shared/` is empty → log a warning, exit 0
-  (it's not an error, just a fresh setup)
+- The target directory doesn't exist → halt with a `mkdir -p`
+  hint (the script does not create it silently)
 
 ---
 
@@ -100,14 +100,19 @@ bash .openspec/swarm/launch-agents.sh --parallel <FEATURE>
 ```
 
 **Knobs** (env vars):
-- `AGENT_TIMEOUT` — seconds to wait for handoff (default 1800;
-  config in `HarnessXP.yml` overrides)
+- `AGENT_TIMEOUT` — seconds to wait for handoff. Precedence: this
+  env var, then `script_options.agent_timeout`, then 1800. `0` means
+  don't block waiting.
 - `POST_LAUNCH_VALIDATE` — 1/0; default 1. Set to 0 to skip
   handoff polling (you'll poll yourself).
+- `HX_CLAUDE_FLAGS` — extra flags passed to `claude` (e.g.
+  `--dangerously-skip-permissions`). Empty by default: the
+  scripts never pass dangerous flags unless you opt in.
 
 **Modes**:
-- **serial** (default): one task at a time. Predictable, but
-  slow if you have 10+ tasks.
+- **serial** (default): one task at a time, `claude` runs in the
+  foreground of each worktree. Predictable, but slow if you have
+  10+ tasks.
 - **parallel** (`--parallel`): one tmux window per agent. Fast,
   but harder to debug.
 
@@ -122,13 +127,18 @@ bash .openspec/swarm/launch-agents.sh --parallel <FEATURE>
    (`APP_REPO`, `WORKTREE_BASE`, `ORCHESTRATOR_ROOT`,
    `HANDOFF_DIR`, `REVIEW_DIR`, `SHARED_DIR`)
 7. Polls for the handoff file
-8. On timeout: rolls status back to PROPOSED, logs a warning
+8. On timeout or launch failure: rolls status back to PROPOSED so
+   the next run can retry
+9. Skips umbrella/retroactive tasks (`branch: null` or
+   `worktree: null`); `/swarm`'s master controller dispatches the
+   reviewer for those
 
 **Failure modes**:
-- The worktree doesn't exist → halt
-- The owner has no system prompt → halt
+- The worktree doesn't exist → halt that task
+- The owner has no system prompt → halt that task
 - The task file isn't in the orchestrator or the worktree →
-  halt
+  halt that task
+- Every ready task failed → exit non-zero (don't loop blindly)
 - The worker's worktree is not under the declared `app_repo`'s
   dir → halt (cross-repo write boundary violation)
 
@@ -146,25 +156,32 @@ RELEASE_GATE=0 bash .openspec/swarm/merge-all.sh <FEATURE>
 ```
 
 **Knobs**:
-- `RELEASE_GATE` — 0/1; default 1. Halts after every
-  `release_gate: true` repo.
+- `RELEASE_GATE` — 0/1; **default 0** (opt-in). When 1, halts
+  after every `release_blocker: true` repo.
+- `BUILD_CHECK` — 0/1; overrides `script_options.build_check`.
+- `SKIP_PHANTOM_GUARD` — 1 disables the ancestor check (not
+  recommended).
 
 **What it does**, for each APPROVED task in `release_order`:
 1. Resolve the target repo
-2. `cd` into the repo, fetch origin
-3. `git rebase origin/<default>` onto the feature branch
+2. `cd` into the repo; fetch `origin` if it exists
+3. `git rebase <base>` onto the feature branch, where `<base>` is
+   `origin/<default>` when there is an origin, else local
+   `<default>`
 4. **If rebase conflicts**: HALT. See `merge-conflict.md`. The
    worktree is intentionally left mid-rebase.
 5. `git merge --no-ff` into default
 6. **Phantom-merge guard**:
    `git merge-base --is-ancestor <feature-sha> <default-sha>`
-7. If false: roll back the merge (`git reset --hard
-   origin/<default>`), halt with a loud error
-8. Optional: run the repo's `build_check` command
+7. If false: roll back the merge to the pre-merge SHA (captured
+   before the merge), halt with a loud error
+8. Optional: run the repo's `test_command` (when `BUILD_CHECK=1`)
 9. Cleanup the worktree
 10. Append `--- Merged at: <sha> ---` to the handoff file
 11. Update `tasks.yaml`: REVIEWED → MERGED, add
-    `last_verification`
+    `last_verification: {merged_at, method}`
+12. If `release_order` omits the orchestrator, it is still
+    processed last so orchestrator-only tasks can merge
 
 **Failure modes**:
 - Rebase conflict → halt (not auto-resolved; not auto-aborted)

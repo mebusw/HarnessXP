@@ -34,8 +34,9 @@ python3 - "$CONFIG" "$TMP_REPOS" <<'PYEOF'
 import sys, yaml
 cfg_path, out = sys.argv[1], sys.argv[2]
 cfg = yaml.safe_load(open(cfg_path))
-for r in cfg.get('repos', []):
-    print(f"{r['name']}|{r.get('path','')}|{r.get('default_branch','')}")
+with open(out, 'w') as f:
+    for r in cfg.get('repos', []):
+        f.write(f"{r['name']}|{r.get('path','')}|{r.get('default_branch','')}\n")
 PYEOF
 
 repo_path() {
@@ -71,13 +72,14 @@ for raw in text.splitlines():
         cur[m.group(1)] = v
 if cur: items.append(cur)
 merged_ids = {it['id'] for it in items if it.get('status') == 'MERGED'}
-for it in items:
-    if not all(k in it for k in ('id', 'app_repo', 'branch', 'worktree')): continue
-    status = it.get('status', 'PROPOSED')
-    deps = it.get('depends_on', []) or []
-    deps_csv = ','.join(deps) if deps else ''
-    ready = 'Y' if status == 'PROPOSED' and all(d in merged_ids for d in deps) else 'N'
-    print(f"{it['id']}|{it['app_repo']}|{it['branch']}|{it['worktree']}|{status}|{deps_csv}|{ready}")
+with open(dst, 'w') as f:
+    for it in items:
+        if not all(k in it for k in ('id', 'app_repo', 'branch', 'worktree')): continue
+        status = it.get('status', 'PROPOSED')
+        deps = it.get('depends_on', []) or []
+        deps_csv = ','.join(deps) if deps else ''
+        ready = 'Y' if status == 'PROPOSED' and all(d in merged_ids for d in deps) else 'N'
+        f.write(f"{it['id']}|{it['app_repo']}|{it['branch']}|{it['worktree']}|{status}|{deps_csv}|{ready}\n")
 PYEOF
 
 ROWS=()

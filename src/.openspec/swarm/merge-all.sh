@@ -11,6 +11,10 @@
 #   7. Append "--- Merged at: <sha> ---" to the handoff file
 #   8. Update registry/tasks.yaml: status → MERGED + last_verification
 #
+# Usage:
+#   bash merge-all.sh                  # every REVIEWED task, all features
+#   bash merge-all.sh COURSE_LEARNING  # only tasks of this feature
+#
 # Environment knobs (override per-run):
 #   BUILD_CHECK=1           # run test_command after each merge, roll back on failure
 #   RELEASE_GATE=1          # pause after each release_blocker repo for human confirmation
@@ -42,6 +46,7 @@ fi
 BUILD_CHECK="${BUILD_CHECK:-}"
 RELEASE_GATE="${RELEASE_GATE:-}"
 SKIP_PHANTOM_GUARD="${SKIP_PHANTOM_GUARD:-}"
+FEATURE_FILTER="${1:-}"
 
 # ----- parse config once into bash variables (via tmpfile for bash 3.2) -----
 TMP_CONFIG="$(mktemp -t merge-all-cfg.XXXXXX.tsv)"
@@ -52,14 +57,17 @@ import sys, yaml, json
 cfg_path, out = sys.argv[1], sys.argv[2]
 cfg = yaml.safe_load(open(cfg_path))
 repos = {r['name']: r for r in cfg.get('repos', [])}
-release_order = cfg.get('release_order', list(repos.keys()) + ['orchestrator'])
+release_order = cfg.get('release_order') or (list(repos.keys()) + ['orchestrator'])
+# Orchestrator-only tasks still need a pass, even if the config omits it.
+if 'orchestrator' not in release_order:
+    release_order.append('orchestrator')
 script_options = cfg.get('script_options', {}) or {}
-build_check = '' if script_options.get('build_check', 0) else ''
-release_gate = '' if script_options.get('release_gate', 0) else ''
+build_check = 1 if script_options.get('build_check', 0) else 0
+release_gate = 1 if script_options.get('release_gate', 0) else 0
 with open(out, 'w') as f:
     # header line
     f.write(f"# release_order\tbuild_check\trelease_gate\n")
-    f.write(f"{'|'.join(release_order)}\t{script_options.get('build_check', '')}\t{script_options.get('release_gate', '')}\n")
+    f.write(f"{'|'.join(release_order)}\t{build_check}\t{release_gate}\n")
     # repo info
     for name, r in repos.items():
         f.write(f"REPO\t{name}\t{r.get('path','')}\t{r.get('default_branch','')}\t{r.get('test_command','')}\t{int(bool(r.get('release_blocker', False)))}\n")
@@ -80,7 +88,7 @@ IFS='|' read -r -a RELEASE_ORDER <<< "$RELEASE_ORDER_STR"
 # repo map written by python as a tmpfile (bash 3.2 has no assoc arrays)
 TMP_REPOS="$(mktemp -t merge-all-repos.XXXXXX.tsv)"
 trap 'rm -f "${TMP_CONFIG:-}" "${TMP_SORTED:-}" "${TMP_REPOS:-}"' EXIT
-grep '^REPO\t' "$TMP_CONFIG" > "$TMP_REPOS" || true
+grep $'^REPO\t' "$TMP_CONFIG" > "$TMP_REPOS" || true
 
 repo_path() {
   local name="$1"
@@ -137,12 +145,13 @@ while graph:
         for s in graph.values(): s.discard(k)
 
 by_id = {it['id']: it for it in items}
-for tid in order:
-    it = by_id[tid]
-    deps = ','.join(it.get('depends_on', []) or [])
-    if not deps: deps = '-'
-    # pipe-delimited (bash 3.2 + IFS read keeps empty fields)
-    print(f"{tid}|{it.get('feature','')}|{it.get('app_repo','')}|{it.get('branch','')}|{it.get('worktree','')}|{deps}|{it.get('status','PROPOSED')}")
+with open(dst, 'w') as f:
+    for tid in order:
+        it = by_id[tid]
+        deps = ','.join(it.get('depends_on', []) or [])
+        if not deps: deps = '-'
+        # pipe-delimited (bash 3.2 + IFS read keeps empty fields)
+        f.write(f"{tid}|{it.get('feature','')}|{it.get('app_repo','')}|{it.get('branch','')}|{it.get('worktree','')}|{deps}|{it.get('status','PROPOSED')}\n")
 PYEOF
 
 while IFS= read -r row || [ -n "$row" ]; do
@@ -165,7 +174,12 @@ for APP_REPO in "${RELEASE_ORDER[@]}"; do
   if [ "$APP_REPO" = "orchestrator" ]; then
     REPO_ROOT="$ORCH_ROOT"
   else
-    REPO_ROOT="$ORCH_ROOT/$(repo_path "$APP_REPO")"
+    REPO_PATH="$(repo_path "$APP_REPO")"
+    if [ -z "$REPO_PATH" ]; then
+      echo "  ✗ '$APP_REPO' is not in HarnessXP.yml repos[] or release_order; skipping" >&2
+      continue
+    fi
+    REPO_ROOT="$ORCH_ROOT/$REPO_PATH"
   fi
 
   if [ ! -d "$REPO_ROOT/.git" ] && [ ! -f "$REPO_ROOT/.git" ]; then
@@ -187,18 +201,39 @@ for APP_REPO in "${RELEASE_ORDER[@]}"; do
         fi
       done
     fi
+    # local-only fallback (no origin configured)
+    if [ -z "$DEFAULT_BRANCH" ]; then
+      for try_branch in main master; do
+        if (cd "$REPO_ROOT" && git show-ref --verify --quiet "refs/heads/$try_branch"); then
+          DEFAULT_BRANCH="$try_branch"
+          break
+        fi
+      done
+    fi
+    if [ -z "$DEFAULT_BRANCH" ]; then
+      DEFAULT_BRANCH=$(cd "$REPO_ROOT" && git symbolic-ref --quiet --short HEAD 2>/dev/null || true)
+    fi
   fi
   if [ -z "$DEFAULT_BRANCH" ]; then
     echo "  ✗ cannot determine default branch for $APP_REPO; skipping" >&2
     continue
   fi
-  echo "  · $APP_REPO default branch: origin/$DEFAULT_BRANCH"
+  echo "  · $APP_REPO default branch: $DEFAULT_BRANCH"
+  if ( cd "$REPO_ROOT" && git remote get-url origin >/dev/null 2>&1 ); then
+    HAS_ORIGIN=1
+    BASE_REF="origin/$DEFAULT_BRANCH"
+  else
+    HAS_ORIGIN=0
+    BASE_REF="$DEFAULT_BRANCH"
+    echo "  · no 'origin' remote; working against local $DEFAULT_BRANCH"
+  fi
 
   # gather tasks for this app_repo
   GROUP=()
   for row in ${SORTED[@]+"${SORTED[@]}"}; do
     IFS='|' read -r TID FEAT AR BR WT DEPS STATUS <<< "$row"
     [ "$DEPS" = "-" ] && DEPS=""
+    if [ -n "$FEATURE_FILTER" ] && [ "$FEAT" != "$FEATURE_FILTER" ]; then continue; fi
     [ "$AR" = "$APP_REPO" ] && GROUP+=("$row")
   done
 
@@ -223,6 +258,11 @@ for APP_REPO in "${RELEASE_ORDER[@]}"; do
       echo "  ↷ $TID: status=${STATUS:-?}, not yet REVIEWED, skipping"
       skipped=$((skipped+1)); continue
     fi
+    # umbrella / retroactive tasks have no branch to merge
+    if [ -z "$BR" ] || [ "$BR" = "null" ] || [ -z "$WT" ] || [ "$WT" = "null" ]; then
+      echo "  ↷ $TID: no branch/worktree (umbrella or retroactive), skipping merge"
+      skipped=$((skipped+1)); continue
+    fi
 
     # missing review file → hard error
     if [ ! -f "$REVIEW" ]; then
@@ -232,27 +272,45 @@ for APP_REPO in "${RELEASE_ORDER[@]}"; do
       skipped=$((skipped+1)); continue
     fi
 
-    # APPROVED verdict (compatible with 9 historical formats)
+    # APPROVED verdict. Accepts both the canonical `**Verdict**: APPROVED`
+    # form and the older `## Verdict` + `**APPROVED**` form. If a line
+    # lists several verdict tokens (e.g. the unfilled template), it is
+    # ambiguous and treated as NOT approved — fail safe.
     DECISION_APPROVED="N"
-    if awk '
-      BEGIN{IGNORECASE=1; flag=0; found=0}
-      /^## ([0-9]+\.[[:space:]]*)?(Decision|决策|Verdict|Final[[:space:]]+Verdict)[[:space:]]*$/{flag=1; next}
-      /^## /{flag=0}
-      flag && /\*\*APPROVED\*\*/{found=1; exit}
-      END{exit !found}
-    ' "$REVIEW"; then
-      DECISION_APPROVED="Y"
-    elif awk '
-      BEGIN{IGNORECASE=1; flag=0; found=0}
-      /^## ([0-9]+\.[[:space:]]*)?(Decision|决策|Verdict|Final[[:space:]]+Verdict)[[:space:]]*$/{flag=1; next_line=1; next}
-      next_line && /^[[:space:]]*$/{next_line=1; next}
-      next_line{ if (/^[[:space:]]*APPROVED[[:space:]]*$/ || /^[[:space:]]*\*\*APPROVED\*\*[[:space:]]*$/) {found=1; exit} else {exit} }
-      END{exit !found}
-    ' "$REVIEW"; then
-      DECISION_APPROVED="Y"
-    elif grep -qiE '^>?\**[[:space:]]*(Final[[:space:]]+)?[Vv]erdict:[[:space:]]*\**APPROVED\**|^\*\*Decision:[[:space:]]*APPROVED' "$REVIEW"; then
-      DECISION_APPROVED="Y"
-    fi
+    VERDICT=$(python3 - "$REVIEW" <<'PYEOF' || true
+import re, sys, pathlib
+text = pathlib.Path(sys.argv[1]).read_text()
+lines = text.splitlines()
+tokens = {"approved", "approved_with_followups", "request_changes"}
+def kinds(s):
+    return [t for t in re.findall(r"[A-Za-z][A-Za-z0-9_]*", s.lower()) if t in tokens]
+found = []
+i = 0
+while i < len(lines):
+    line = lines[i]
+    low = line.lower()
+    # `## Verdict` / `## 3. Decision` heading: value is the next non-empty line
+    if re.match(r"^\s*#{1,6}\s*(\d+\.\s*)?(final\s+)?(verdict|decision|决策)\s*$", low):
+        j = i + 1
+        while j < len(lines) and not lines[j].strip():
+            j += 1
+        if j < len(lines):
+            found += kinds(lines[j])
+        i += 1
+        continue
+    # inline form: any verdict/decision line with a colon
+    if ("verdict" in low or "decision" in low or "决策" in line) and ":" in line:
+        found += kinds(line.split(":", 1)[1])
+    i += 1
+uniq = set(found)
+# Exactly one distinct verdict token → unambiguous. Zero or several → no verdict.
+if len(uniq) == 1:
+    print(next(iter(uniq)).upper())
+PYEOF
+)
+    case "$VERDICT" in
+      APPROVED|APPROVED_WITH_FOLLOWUPS) DECISION_APPROVED="Y" ;;
+    esac
     if [ "$DECISION_APPROVED" != "Y" ]; then
       echo "  ↷ $TID: review has no APPROVED verdict, skipping"
       skipped=$((skipped+1)); continue
@@ -266,33 +324,51 @@ for APP_REPO in "${RELEASE_ORDER[@]}"; do
     fi
 
     echo ""
-    echo "  ▶ rebase $TID ($BR) on origin/$DEFAULT_BRANCH in $REPO_ROOT"
-    ( cd "$REPO_ROOT" && git fetch origin "$DEFAULT_BRANCH" ) || true
-    if ! ( cd "$ABS_WT" && git fetch origin "$DEFAULT_BRANCH" && git rebase "origin/$DEFAULT_BRANCH" ); then
+    echo "  ▶ rebase $TID ($BR) on $BASE_REF in $REPO_ROOT"
+    if [ "$HAS_ORIGIN" = "1" ]; then
+      ( cd "$REPO_ROOT" && git fetch origin "$DEFAULT_BRANCH" ) || true
+    fi
+    if ! ( cd "$ABS_WT" && { [ "$HAS_ORIGIN" != "1" ] || git fetch origin "$DEFAULT_BRANCH"; } && git rebase "$BASE_REF" ); then
       echo "    ✗ rebase conflict — human intervention needed, leaving worktree mid-rebase" >&2
       echo "      see .openspec/swarm/merge-conflict.md for decision matrix" >&2
       blocked=$((blocked+1)); continue
     fi
-    ( cd "$ABS_WT" && git push --force-with-lease )
+    if [ "$HAS_ORIGIN" = "1" ]; then
+      ( cd "$ABS_WT" && git push --force-with-lease )
+    fi
 
     echo "  ▶ merge $BR → $DEFAULT_BRANCH in $APP_REPO"
-    if ! ( cd "$REPO_ROOT" && git checkout "$DEFAULT_BRANCH" && git pull --ff-only && \
+    if ! ( cd "$REPO_ROOT" && git checkout "$DEFAULT_BRANCH" ); then
+      echo "    ✗ could not check out $DEFAULT_BRANCH in $REPO_ROOT" >&2
+      blocked=$((blocked+1)); continue
+    fi
+    if [ "$HAS_ORIGIN" = "1" ]; then
+      if ! ( cd "$REPO_ROOT" && git pull --ff-only ); then
+        echo "    ✗ could not pull $DEFAULT_BRANCH in $REPO_ROOT" >&2
+        blocked=$((blocked+1)); continue
+      fi
+    fi
+    # Capture the exact pre-merge SHA so rollback never depends on HEAD~1
+    # (which is wrong after an octopus/merge commit or a concurrent push).
+    PRE_MERGE_SHA=$(cd "$REPO_ROOT" && git rev-parse HEAD)
+    if ! ( cd "$REPO_ROOT" && \
            git merge --no-ff "$BR" -m "merge($TID): $(head -1 "$REVIEW" | sed 's/^# //')" && \
-           git push ); then
-      echo "    ✗ merge command failed — check $REPO_ROOT state" >&2
+           { [ "$HAS_ORIGIN" != "1" ] || git push; } ); then
+      echo "    ✗ merge command failed — resetting to $PRE_MERGE_SHA" >&2
+      ( cd "$REPO_ROOT" && git reset --hard "$PRE_MERGE_SHA" && { [ "$HAS_ORIGIN" != "1" ] || git push --force-with-lease; } ) || true
       blocked=$((blocked+1)); continue
     fi
 
     # PHANTOM MERGE GUARD
     if [ "$SKIP_PHANTOM_GUARD" != "1" ]; then
       BRANCH_TIP=$(cd "$REPO_ROOT" && git rev-parse "$BR")
-      if ! (cd "$REPO_ROOT" && git merge-base --is-ancestor "$BRANCH_TIP" "origin/$DEFAULT_BRANCH" 2>/dev/null); then
-        echo "    ✗ PHANTOM MERGE DETECTED — branch tip not in origin/$DEFAULT_BRANCH" >&2
-        echo "       rolling back..." >&2
-        ( cd "$REPO_ROOT" && git reset --hard HEAD~1 && git push --force-with-lease )
+      if ! (cd "$REPO_ROOT" && git merge-base --is-ancestor "$BRANCH_TIP" "$BASE_REF" 2>/dev/null); then
+        echo "    ✗ PHANTOM MERGE DETECTED — branch tip not in $BASE_REF" >&2
+        echo "       rolling back to $PRE_MERGE_SHA..." >&2
+        ( cd "$REPO_ROOT" && git reset --hard "$PRE_MERGE_SHA" && { [ "$HAS_ORIGIN" != "1" ] || git push --force-with-lease; } ) || true
         blocked=$((blocked+1)); continue
       fi
-      echo "    ✓ phantom-merge guard: branch tip confirmed in origin/$DEFAULT_BRANCH"
+      echo "    ✓ phantom-merge guard: branch tip confirmed in $BASE_REF"
     fi
 
     # optional build check
@@ -301,8 +377,8 @@ for APP_REPO in "${RELEASE_ORDER[@]}"; do
       if [ -n "$TEST_CMD" ]; then
         echo "  ▶ BUILD_CHECK=1: running $TEST_CMD in $REPO_ROOT"
         if ! ( cd "$REPO_ROOT" && sh -c "$TEST_CMD" ) >/dev/null 2>&1; then
-          echo "    ✗ $TEST_CMD FAILED — rolling back merge" >&2
-          ( cd "$REPO_ROOT" && git reset --hard HEAD~1 && git push --force-with-lease )
+          echo "    ✗ $TEST_CMD FAILED — rolling back merge to $PRE_MERGE_SHA" >&2
+          ( cd "$REPO_ROOT" && git reset --hard "$PRE_MERGE_SHA" && { [ "$HAS_ORIGIN" != "1" ] || git push --force-with-lease; } ) || true
           blocked=$((blocked+1)); continue
         fi
         echo "    ✓ $TEST_CMD passed"
@@ -365,7 +441,7 @@ if new != text: p.write_text(new)
     echo "  ⏸ $APP_REPO is a release_blocker and $merged tasks landed."
     echo "     Confirm deploy is OK, then re-run to continue downstream."
     echo "     Confirm: curl -fsSL https://your-deploy-healthcheck"
-    echo "     Resume:  RELEASE_GATE=0 bash $ORCH_ROOT/.openspec/swarm/merge-all.sh"
+    echo "     Resume:  RELEASE_GATE=0 bash $ORCH_ROOT/.openspec/swarm/merge-all.sh ${FEATURE_FILTER:-}"
     echo ""
     exit 0
   fi

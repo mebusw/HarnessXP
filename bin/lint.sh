@@ -44,31 +44,46 @@ else
   else
     ok "HarnessXP.yml parses"
   fi
-  # check required fields
-  python3 - "$TARGET/HarnessXP.yml" <<'PYEOF' || true
+  # check required / recommended fields
+  FINDINGS=$(python3 - "$TARGET/HarnessXP.yml" <<'PYEOF'
 import sys, yaml
-p = sys.argv[1]
-cfg = yaml.safe_load(open(p))
-required = ['version', 'project', 'orchestrator', 'repos', 'release_order', 'shared_contracts', 'status_machine']
+cfg = yaml.safe_load(open(sys.argv[1])) or {}
+required = ['project', 'repos']
 for f in required:
     if f not in cfg:
-        print(f"MISSING:{f}")
-# Check repos list
+        print(f"E:missing top-level '{f}'")
+recommended = ['version', 'orchestrator', 'release_order', 'shared_contracts', 'status_machine']
+for f in recommended:
+    if f not in cfg:
+        print(f"W:missing recommended top-level '{f}'")
 for r in cfg.get('repos', []):
-    for f in ('name', 'path', 'role', 'kind', 'default_branch', 'test_command', 'shared_target', 'agents'):
+    name = r.get('name', '?')
+    for f in ('name', 'path', 'kind'):
         if f not in r:
-            print(f"REPO_MISSING:{r.get('name','?')}:{f}")
-# Check status enum
+            print(f"E:repos.{name}: missing required '{f}'")
+    for f in ('role', 'default_branch', 'test_command', 'shared_target', 'agents'):
+        if f not in r:
+            print(f"W:repos.{name}: missing recommended '{f}'")
 sm = cfg.get('status_machine', [])
 expected = ['PROPOSED', 'IN_PROGRESS', 'REVIEWED', 'MERGED']
-if sm != expected:
-    print(f"STATUS_MISMATCH:expected={expected},got={sm}")
+if sm and sm != expected:
+    print(f"E:status_machine must be {expected}, got {sm}")
 PYEOF
+)
+  while IFS= read -r line; do
+    [ -z "$line" ] && continue
+    case "$line" in
+      E:*) err "${line#E:}" ;;
+      W:*) warn "${line#W:}" ;;
+    esac
+  done <<< "$FINDINGS"
 fi
 
 # 2. repo paths
 if [ -f "$TARGET/HarnessXP.yml" ]; then
-  for rpath in $(python3 -c "import yaml; cfg=yaml.safe_load(open('$TARGET/HarnessXP.yml')); [print(r['path']) for r in cfg.get('repos',[])]"); do
+  # read line-by-line so repo paths containing spaces survive
+  while IFS= read -r rpath; do
+    [ -z "$rpath" ] && continue
     abs_path="$(cd "$TARGET" && cd "$rpath" 2>/dev/null && pwd || true)"
     if [ -z "$abs_path" ]; then
       err "repo path $rpath (from HarnessXP.yml) does not resolve from $TARGET"
@@ -84,7 +99,7 @@ if [ -f "$TARGET/HarnessXP.yml" ]; then
     else
       ok "$rpath/CLAUDE.md present"
     fi
-  done
+  done < <(python3 -c "import yaml; cfg=yaml.safe_load(open('$TARGET/HarnessXP.yml')); [print(r['path']) for r in cfg.get('repos',[])]")
 fi
 
 # 3. swarm scripts
@@ -140,9 +155,8 @@ fi
 
 # 7. default branch detection
 if [ -f "$TARGET/HarnessXP.yml" ]; then
-  for entry in $(python3 -c "import yaml; cfg=yaml.safe_load(open('$TARGET/HarnessXP.yml')); [print(f\"{r['path']}|{r['default_branch']}\") for r in cfg.get('repos',[])]"); do
-    rpath="${entry%|*}"
-    expect="${entry#*|}"
+  while IFS='|' read -r rpath expect; do
+    [ -z "$rpath" ] && continue
     abs_path="$(cd "$TARGET" && cd "$rpath" 2>/dev/null && pwd || true)"
     [ -z "$abs_path" ] && continue
     [ ! -d "$abs_path/.git" ] && continue
@@ -150,7 +164,7 @@ if [ -f "$TARGET/HarnessXP.yml" ]; then
     if [ "$actual" != "$expect" ] && [ "$actual" != "DETACHED" ]; then
       warn "$rpath default branch is '$actual', config says '$expect'"
     fi
-  done
+  done < <(python3 -c "import yaml; cfg=yaml.safe_load(open('$TARGET/HarnessXP.yml')); [print(f\"{r['path']}|{r['default_branch']}\") for r in cfg.get('repos',[])]")
 fi
 
 echo ""

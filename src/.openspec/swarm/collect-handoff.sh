@@ -38,14 +38,11 @@ echo ""
 echo "▶ Handoff inventory under $HANDOFF"
 echo ""
 
-# parse registry for cross-reference
-declare -a IN_PROGRESS_IDS=()
-declare -a FEATURE_FOR_ID=()
+# parse registry for cross-reference (plain TSV; bash 3.2 has no assoc arrays)
+TMP_MAP="$(mktemp -t collect-handoff.XXXXXX.tsv)"
+trap 'rm -f "${TMP_MAP:-}"' EXIT
 if [ -f "$TASKS" ]; then
-  while IFS='|' read -r tid feat status; do
-    [ "$status" = "IN_PROGRESS" ] && IN_PROGRESS_IDS+=("$tid")
-    FEATURE_FOR_ID[$tid]="$feat"
-  done < <(python3 - "$TASKS" <<'PYEOF'
+  python3 - "$TASKS" > "$TMP_MAP" <<'PYEOF'
 import sys, re, pathlib
 text = pathlib.Path(sys.argv[1]).read_text()
 cur = {}
@@ -60,18 +57,19 @@ for raw in text.splitlines():
     if m and cur: cur[m.group(1)] = m.group(2).strip().strip('"')
 if cur: print(f"{cur['id']}|{cur.get('feature','')}|{cur.get('status','PROPOSED')}")
 PYEOF
-)
 fi
 
 if [ "$SHOW_MISSING" = 1 ]; then
   echo "Tasks with status=IN_PROGRESS but no handoff yet:"
   echo ""
-  for tid in "${IN_PROGRESS_IDS[@]}"; do
-    h="$HANDOFF/${FEATURE_FOR_ID[$tid]:-UNKNOWN}/$tid.md"
+  while IFS='|' read -r tid feat status; do
+    [ -z "${tid:-}" ] && continue
+    [ "$status" = "IN_PROGRESS" ] || continue
+    h="$HANDOFF/${feat:-UNKNOWN}/$tid.md"
     if [ ! -f "$h" ]; then
       echo "  ⚠ $tid  (expected: $h)"
     fi
-  done
+  done < "$TMP_MAP"
   echo ""
   exit 0
 fi
@@ -83,8 +81,17 @@ while IFS= read -r -d '' f; do
   rel="${f#$ROOT/}"
   size=$(wc -c < "$f" | tr -d ' ')
   mtime=$(stat -f '%Sm' -t '%Y-%m-%d %H:%M' "$f" 2>/dev/null || stat -c '%y' "$f" 2>/dev/null | cut -d. -f1)
-  # extract ## Status field if present
-  status_field=$(awk '/^## Status:/{flag=1; next} /^## /{flag=0} flag && NF{print; exit}' "$f" 2>/dev/null | sed 's/^ *//;s/ *$//' | head -c 40)
+  # extract ## Status field (inline value, or first non-empty body line)
+  status_field=$(awk '
+    /^## Status:/{
+      v=$0; sub(/^## Status:[[:space:]]*/, "", v)
+      gsub(/^[[:space:]]+|[[:space:]]+$/, "", v)
+      if (v != "") { print v; exit }
+      flag=1; next
+    }
+    /^## /{ flag=0 }
+    flag && NF { gsub(/^[[:space:]]+|[[:space:]]+$/, ""); print; exit }
+  ' "$f" 2>/dev/null | head -c 40)
   [ -z "$status_field" ] && status_field="(no Status field)"
   printf "  %-50s  %5s bytes  %s  %s\n" "$rel" "$size" "$mtime" "$status_field"
   count=$((count+1))

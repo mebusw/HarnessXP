@@ -72,9 +72,9 @@ cd HarnessXP
 mkdir my-project && cd my-project
 ../HarnessXP/bin/init \
   --name my-project \
-  --repo backend:../backend:service:node \
-  --repo web:../web:web:react \
-  --repo mobile:../mobile:app:flutter
+  --repo backend:../backend:api-server:service \
+  --repo web:../web:web-frontend:web \
+  --repo mobile:../mobile:mobile-app:app
 
 # 3. Add your shared contracts to the orchestrator's shared/ directory
 cd orchestrator

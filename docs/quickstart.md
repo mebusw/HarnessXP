@@ -34,14 +34,14 @@ The orchestrator repo lives at the same level as your business
 repos. The shape looks like:
 
 ```
-~/work/
-├── my-project/              ← orchestrator
+~/work/my-project/
+├── orchestrator/            ← orchestrator (source of truth)
 │   ├── HarnessXP.yml
 │   ├── .openspec/
 │   └── .claude/
-├── my-project-backend/      ← business repo
-├── my-project-web/          ← business repo
-└── my-project-mobile/       ← business repo (if you have one)
+├── backend/                 ← business repo
+├── web/                     ← business repo
+└── mobile/                  ← business repo (if you have one)
 ```
 
 ```bash
@@ -59,17 +59,19 @@ init command at their paths.)
 ```bash
 ~/work/HarnessXP/bin/init \
   --name my-project \
-  --repo backend:../my-project-backend:service:node \
-  --repo web:../my-project-web:web:react \
-  --repo mobile:../my-project-mobile:app:flutter
+  --repo backend:../backend:api-server:service \
+  --repo web:../web:web-frontend:web \
+  --repo mobile:../mobile:mobile-app:app
 ```
 
 What this does:
-- Creates `~/work/my-project/` as a git repo
-- Copies `src/.openspec/` and `src/.claude/` into it
-- Writes `HarnessXP.yml` with the 3 repos declared
-- Generates a `CLAUDE.md` in each business repo (so the agents
-  know what to do there) — does this only if the path is local
+- Creates `~/work/my-project/orchestrator/` and `git init`s it
+- Copies `src/.openspec/` and `src/.claude/` into `orchestrator/`
+- Writes `orchestrator/HarnessXP.yml` with the 3 repos declared
+  (and a top-level convenience symlink/copy)
+- Creates each business repo path if missing, `git init`s it, makes
+  an initial commit, generates a `CLAUDE.md` there, and creates its
+  `shared_target` directory (e.g. `src/shared`)
 
 The `--repo` flag takes 4 colon-separated fields:
 `name:path:role:kind`
@@ -77,43 +79,44 @@ The `--repo` flag takes 4 colon-separated fields:
 | Field   | Example                  | Meaning |
 |---------|--------------------------|---------|
 | name    | `backend`                | short ID, used in `tasks.yaml` |
-| path    | `../my-project-backend`  | relative to the orchestrator |
-| role    | `service`                | service / web / app / docs / ml / infra / library |
-| kind    | `node`                   | stack hint, free-form |
+| path    | `../backend`             | relative to the orchestrator |
+| role    | `api-server`             | free-form human-readable label |
+| kind    | `service`                | `service` / `web` / `app` / `library` |
 
 ---
 
 ## 4. Drop your shared contracts into the orchestrator
 
 ```bash
-cd ~/work/my-project
+cd ~/work/my-project/orchestrator
 mkdir -p .openspec/shared
 cp ~/path/to/your/openapi.yaml .openspec/shared/
 cp ~/path/to/your/types.ts .openspec/shared/
 ```
 
 These are the **source of truth** for cross-repo types. The
-orchestrator's architect owns them. Workers `sync-shared.sh` to
-pull them into their own `shared/` symlink.
+orchestrator's architect owns them. Workers run `sync-shared.sh` to
+copy them into their own `shared/` directory.
 
 ---
 
 ## 5. Sync to every business repo
 
 ```bash
+cd ~/work/my-project/orchestrator
 bash .openspec/swarm/sync-shared.sh all
 ```
 
-This creates a `shared/` symlink in each business repo (or copies
-the files, depending on config) so workers can `import` from
-`shared/` locally.
+This copies the files listed in `shared_contracts` into each repo's
+`shared_target` directory, so workers can `import` from `shared/`
+locally.
 
 ---
 
 ## 6. Start Claude Code and run the workflow
 
 ```bash
-cd ~/work/my-project
+cd ~/work/my-project/orchestrator
 claude
 ```
 

@@ -7,7 +7,7 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash, Agent, TodoWrite
 # /review <FEATURE_ID> [TASK-ID]
 
 跨仓一致性 Review。**Fallback 路径**。每个任务的 review file 落在
-orchestrator 的 `.openspec/registry/reviews/<FEATURE>/<TASK-ID>.md`。
+orchestrator 的 `.openspec/reviews/<FEATURE>/<TASK-ID>.md`。
 
 ---
 
@@ -15,9 +15,9 @@ orchestrator 的 `.openspec/registry/reviews/<FEATURE>/<TASK-ID>.md`。
 
 > **正常 plan 流程不需要跑本命令。** 正常 plan 应该在末尾追加
 > `<FEATURE>-<N+1>` umbrella reviewer task（见 `/plan` 的 §"Umbrella
-> reviewer task"），由 `launch-agents.sh` 在所有 worker handoff 落盘后
-> 自动 dispatch reviewer 一次写完所有 verdict files + 同步
-> `status: REVIEWED`。
+> reviewer task"），由 **`/swarm` 的主控** 在所有 worker handoff 落盘后
+> dispatch reviewer 一次写完所有 verdict files + 同步 `status: REVIEWED`。
+> `launch-agents.sh` 只启动 worker task，并会跳过 umbrella task。
 >
 > **手动调 `/review` 会重复写文件 + 覆盖 handoff 末尾的
 > `## Status: REQUEST_CHANGES` 段。**
@@ -59,23 +59,26 @@ orchestrator 的 `.openspec/registry/reviews/<FEATURE>/<TASK-ID>.md`。
    - 每个 task 的 handoff 全文
    - `HarnessXP.yml` 全文（看 repo role）
    - 当前 `.openspec/registry/tasks.yaml`
-   - 明确要求：每个 task 写一份 `.openspec/registry/reviews/<FEATURE>/<TASK-ID>.md`
+   - 明确要求：每个 task 写一份 `.openspec/reviews/<FEATURE>/<TASK-ID>.md`
    - 明确要求：verdict 文件第一行必须是 `**Verdict**: <APPROVED|REQUEST_CHANGES|APPROVED_WITH_FOLLOWUPS>`（merge-all.sh 靠 grep 这一行决定是否合）
-5. **同步 status**：所有 verdict 写完后，主控更新 `tasks.yaml`：
+5. **同步 status**（reviewer 负责，主控只校验）：reviewer subagent
+   写完 verdict 后**自己**更新 `tasks.yaml` 中它刚 review 的 task：
    - `APPROVED` / `APPROVED_WITH_FOLLOWUPS` → `REVIEWED`
-   - `REQUEST_CHANGES` → 保持 `IN_PROGRESS`（让 worker 看到重审）
+   - `REQUEST_CHANGES` → `IN_PROGRESS`（让 worker 看到重审）
+   主控在 subagent 返回后检查这几个 task 的 status 是否已按 verdict
+   更新；没更新就报错，不要替它改。
 
 ---
 
 ## 输出
 
-- `.openspec/registry/reviews/<FEATURE>/<TASK-ID>.md` × N（一个 task 一份）
+- `.openspec/reviews/<FEATURE>/<TASK-ID>.md` × N（一个 task 一份）
 - `tasks.yaml` 中对应 task 的 `status:` 字段更新
 
 ## 不写 business code
 
 reviewer 只读 handoff + diff + 跑 test，**不**改业务仓 source。
-verdict 文件落 `.openspec/registry/reviews/`，**不**落业务仓。
+verdict 文件落 `.openspec/reviews/`，**不**落业务仓。
 
 ## 何时拒绝
 

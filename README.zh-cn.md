@@ -65,9 +65,9 @@ cd HarnessXP
 mkdir my-project && cd my-project
 ../HarnessXP/bin/init \
   --name my-project \
-  --repo backend:../backend:service:node \
-  --repo web:../web:web:react \
-  --repo mobile:../mobile:app:flutter
+  --repo backend:../backend:api-server:service \
+  --repo web:../web:web-frontend:web \
+  --repo mobile:../mobile:mobile-app:app
 
 # 3. 把你的共享契约放进 orchestrator 的 shared/
 cd orchestrator

@@ -17,6 +17,7 @@ set -euo pipefail
 TARGET=""
 FORCE=0
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 usage() {
   cat <<'EOF'
@@ -44,8 +45,8 @@ done
 
 TARGET="${TARGET:-./orchestrator}"
 
-if [ ! -d "$SCRIPT_DIR/src" ]; then
-  echo "✗ src/ not found at $SCRIPT_DIR/src" >&2
+if [ ! -d "$REPO_ROOT/src" ]; then
+  echo "✗ src/ not found at $REPO_ROOT/src" >&2
   echo "  Are you running this from inside the HarnessXP repo?" >&2
   exit 1
 fi
@@ -78,10 +79,10 @@ echo ""
 echo "▶ Installing HarnessXP framework into: $TARGET"
 echo ""
 
-copy_dir "$SCRIPT_DIR/src/.claude" "$TARGET/.claude"
-copy_dir "$SCRIPT_DIR/src/.openspec" "$TARGET/.openspec"
-copy_dir "$SCRIPT_DIR/src/templates" "$TARGET/templates"
-copy "$SCRIPT_DIR/src/CLAUDE.md" "$TARGET/CLAUDE.md" 2>/dev/null || true
+copy_dir "$REPO_ROOT/src/.claude" "$TARGET/.claude"
+copy_dir "$REPO_ROOT/src/.openspec" "$TARGET/.openspec"
+copy_dir "$REPO_ROOT/src/templates" "$TARGET/templates"
+copy "$REPO_ROOT/src/CLAUDE.md" "$TARGET/CLAUDE.md" 2>/dev/null || true
 
 # Make scripts executable
 if [ -d "$TARGET/.openspec/swarm" ]; then

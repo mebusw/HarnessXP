@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Thin wrapper so both `bin/install` and `bin/install.sh` work.
+exec "$(cd "$(dirname "$0")" && pwd)/install.sh" "$@"

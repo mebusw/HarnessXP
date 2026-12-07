@@ -1,16 +1,20 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://HarnessXP.org/schemas/HarnessXP.schema.json",
+  "$id": "https://harnessxp.dev/schemas/harnessxp.schema.json",
   "title": "HarnessXP.yml",
   "description": "The orchestrator's HarnessXP.yml configuration file. Lists repos, release order, and runtime knobs.",
   "type": "object",
-  "required": ["version", "orchestrator", "repos"],
+  "required": ["project", "repos"],
   "additionalProperties": false,
   "properties": {
     "version": {
       "type": "string",
-      "pattern": "^\\d+\\.\\d+(\\.\\d+)?$",
-      "description": "Schema version of this config file. Currently '1.0'."
+      "description": "Informational schema/format version, e.g. '0.1.0' or '1.0'."
+    },
+    "project": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Human-readable project name."
     },
     "orchestrator": {
       "type": "string",
@@ -20,10 +24,10 @@
     "repos": {
       "type": "array",
       "minItems": 1,
-      "description": "List of business repos under this orchestrator's coordination.",
+      "description": "List of business repos under this orchestrator's coordination. The orchestrator itself is implicit ('orchestrator' / '.').",
       "items": {
         "type": "object",
-        "required": ["name", "path", "role"],
+        "required": ["name", "path", "kind"],
         "additionalProperties": false,
         "properties": {
           "name": {
@@ -33,68 +37,69 @@
           },
           "path": {
             "type": "string",
+            "minLength": 1,
             "description": "Path relative to the orchestrator root, e.g. '../backend'."
           },
           "role": {
             "type": "string",
-            "enum": ["service", "web", "app", "docs", "ml", "infra", "library"],
-            "description": "The repo's role. Used by the architect to slice work."
+            "description": "Free-form human-readable role, e.g. 'api-server', 'web-frontend'. Appears in agent prompts."
           },
           "kind": {
             "type": "string",
-            "description": "Tech stack hint, e.g. 'node', 'react', 'flutter', 'go', 'python'."
+            "enum": ["service", "web", "app", "library"],
+            "description": "Structural kind. Drives default test/build commands and shared_target."
           },
           "default_branch": {
             "type": "string",
             "default": "main",
             "description": "The branch PRs target. Usually 'main' or 'master'."
           },
-          "release_gate": {
-            "type": "boolean",
-            "default": false,
-            "description": "If true, merge-all.sh halts after this repo and waits for human confirmation before proceeding."
-          },
-          "build_check": {
+          "test_command": {
             "type": "string",
-            "description": "Optional command to run after merge to verify the repo still builds. e.g. 'npm run build'."
+            "description": "Command merge-all.sh runs when BUILD_CHECK=1, e.g. 'npm test'."
+          },
+          "build_command": {
+            "type": "string",
+            "description": "Optional build command. Recorded for agents; not run by merge-all.sh."
           },
           "shared_target": {
             "type": "string",
-            "description": "Where to symlink shared/ in this repo. e.g. 'src/shared'. Defaults to 'shared'."
+            "description": "Directory where sync-shared.sh copies contracts, e.g. 'src/shared' or 'lib/shared'."
+          },
+          "agents": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Agent names allowed to write into this repo."
+          },
+          "release_blocker": {
+            "type": "boolean",
+            "default": false,
+            "description": "If true and RELEASE_GATE=1, merge-all.sh halts after this repo for a human deploy check."
           }
         }
       }
     },
     "release_order": {
       "type": "array",
-      "description": "Default merge order across repos. Within a repo, tasks are merged in their task-id order.",
+      "description": "Merge order across repos. If omitted, all repos then 'orchestrator'. merge-all.sh appends 'orchestrator' if missing.",
       "items": { "type": "string" },
       "uniqueItems": true
     },
     "shared_contracts": {
       "type": "array",
-      "description": "List of files under .openspec/shared/ that are cross-repo sources of truth.",
+      "description": "Files under .openspec/shared/ that sync-shared.sh copies into each repo.",
       "items": { "type": "string" }
     },
     "status_machine": {
-      "type": "object",
-      "description": "Override the default 4-state machine. Most users should leave this alone.",
-      "additionalProperties": false,
-      "properties": {
-        "states": {
-          "type": "array",
-          "items": { "type": "string" },
-          "default": ["PROPOSED", "IN_PROGRESS", "REVIEWED", "MERGED"]
-        },
-        "transitions": {
-          "type": "object",
-          "description": "Map of 'from -> to' allowed transitions. Owned by tools."
-        }
-      }
+      "type": "array",
+      "description": "Ordered list of the 4 states. Fixed; shown here so lint can verify it.",
+      "items": { "type": "string" },
+      "minItems": 4,
+      "maxItems": 4
     },
     "write_boundary": {
       "type": "object",
-      "description": "Where each agent type is allowed to write. See CLAUDE.md for the default rules.",
+      "description": "Cross-repo write rules. Documented in .openspec/CLAUDE.md and enforced by agent prompts.",
       "additionalProperties": true
     },
     "script_options": {
@@ -104,13 +109,26 @@
       "properties": {
         "agent_timeout": {
           "type": "integer",
+          "minimum": 0,
           "default": 1800,
           "description": "Seconds to wait for a worker's handoff before rolling back to PROPOSED. 0 = no timeout."
         },
-        "release_gate_default": {
+        "build_check": {
+          "type": ["integer", "boolean"],
+          "enum": [0, 1, false, true],
+          "default": 0,
+          "description": "When 1/true, merge-all.sh runs each repo's test_command after merging and rolls back on failure."
+        },
+        "release_gate": {
+          "type": ["integer", "boolean"],
+          "enum": [0, 1, false, true],
+          "default": 0,
+          "description": "When 1/true, merge-all.sh halts after each release_blocker repo and waits for a human."
+        },
+        "bash_3_2_compat": {
           "type": "boolean",
           "default": true,
-          "description": "If true (default), merge-all.sh halts after every release_gate repo."
+          "description": "Keep the scripts compatible with macOS bash 3.2. Leave true."
         }
       }
     }

@@ -13,11 +13,11 @@
 #   bin/init --name simple --repo backend:../backend:api:service
 #
 # This script:
-#   1. Validates the target parent directory is clean
-#   2. Creates the orchestrator/ subdir and the business repos
-#   3. Calls bin/install to drop the framework into orchestrator/
-#   4. Writes HarnessXP.yml from your args
-#   5. For each business repo: git init, generate CLAUDE.md, add preinstall hook
+#   1. Creates the orchestrator/ subdir and each business repo (if missing)
+#   2. git init each repo and drops the framework into orchestrator/
+#   3. Writes HarnessXP.yml and makes an initial commit in the orchestrator
+#   4. For each business repo: generates CLAUDE.md + .gitignore, creates its
+#      shared_target dir, and makes an initial commit
 #
 # Dependencies: bash 3.2+, git, python3
 
@@ -29,6 +29,7 @@ REPOS=()       # "name:path:role:kind" entries
 ORCH_DIR="orchestrator"   # default orchestrator subdir name
 FORCE=0
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 usage() {
   cat <<'EOF'
@@ -51,9 +52,9 @@ What it does:
   1. Creates <orch-dir>/ and <repo-path>/ for each business repo
   2. git init in each
   3. Drops the framework into <orch-dir>/
-  4. Writes <orch-dir>/HarnessXP.yml
-  5. For each business repo: generates CLAUDE.md from template
-  6. Adds a preinstall-style sync hook (optional, see --with-sync-hook)
+  4. Writes <orch-dir>/HarnessXP.yml and makes the initial commit
+  5. Per business repo: generates CLAUDE.md + .gitignore, creates the
+     shared_target dir (src/shared or lib/shared), initial commit
 
 Examples:
   bin/init --name acme \\
@@ -119,8 +120,8 @@ write_config() {
     echo "# Edit freely; comments here are documentation."
     echo ""
     echo "version: \"0.1.0\""
-    echo "project: $PROJECT_NAME"
-    echo "orchestrator: $ORCH_DIR"
+    echo "project: \"$PROJECT_NAME\""
+    echo "orchestrator: ."
     echo ""
     echo "repos:"
     for r in "${REPOS[@]}"; do
@@ -139,8 +140,8 @@ write_config() {
       esac
       cat <<EOF
   - name: $rname
-    path: $rpath
-    role: $rrole
+    path: "$rpath"
+    role: "$rrole"
     kind: $rkind
     default_branch: main
     test_command: "$test_cmd"
@@ -192,7 +193,7 @@ EOF
 write_repo_claude_md() {
   local repo_path="$1"
   local rname="$2" rpath="$3" rrole="$4" rkind="$5"
-  local tpl="$SCRIPT_DIR/src/templates/CLAUDE.md.tmpl"
+  local tpl="$REPO_ROOT/src/templates/CLAUDE.md.tmpl"
   if [ ! -f "$tpl" ]; then
     echo "  ⚠ template not found at $tpl; skipping CLAUDE.md generation" >&2
     return 0
@@ -229,6 +230,8 @@ write_repo_gitignore() {
     echo "wt-*/"
     echo "*.tmp"
     echo ".HarnessXP-sync.lock"
+    echo "# worktree-only symlink to the orchestrator's .openspec; never commit it"
+    echo ".openspec"
   } >> "$gi"
   echo "  ✓ appended HarnessXP section to $gi"
 }
@@ -249,47 +252,98 @@ echo "  ✓ created $ORCH_DIR/"
 # 2. each business repo
 for r in "${REPOS[@]}"; do
   IFS=':' read -r rname rpath rrole rkind <<< "$r"
-  if [ -d "$rpath" ]; then
+  # `path` is relative to the orchestrator (per HarnessXP.yml), so resolve
+  # the on-disk location from ORCH_DIR, not from the current directory.
+  case "$rpath" in
+    /*) repo_abs="$rpath" ;;
+    *)  repo_abs="$ORCH_DIR/$rpath" ;;
+  esac
+  if [ -d "$repo_abs" ]; then
     if [ "$FORCE" != "1" ]; then
-      echo "  ↷ $rpath already exists, skipping mkdir"
+      echo "  ↷ $repo_abs already exists, skipping mkdir"
     else
-      mkdir -p "$rpath"
+      mkdir -p "$repo_abs"
     fi
   else
-    mkdir -p "$rpath"
-    echo "  ✓ created $rpath/"
+    mkdir -p "$repo_abs"
+    echo "  ✓ created $repo_abs/"
   fi
   # git init if not already
-  if [ ! -d "$rpath/.git" ]; then
-    ( cd "$rpath" && git init -q && git config user.email "init@HarnessXP.local" && git config user.name "HarnessXP Init" )
-    echo "  ✓ git init in $rpath/"
+  if [ ! -d "$repo_abs/.git" ]; then
+    ( cd "$repo_abs" && git init -q )
+    echo "  ✓ git init in $repo_abs/"
   else
-    echo "  ↷ $rpath/.git already exists, skipping git init"
-  fi
-  # initial commit if no commits
-  if ! ( cd "$rpath" && git rev-parse --quiet --verify HEAD >/dev/null 2>&1 ); then
-    ( cd "$rpath" && touch .gitkeep && git add . && git commit -q -m "init: HarnessXP scaffold for $rname" ) || true
-    echo "  ✓ initial commit in $rpath/"
+    echo "  ↷ $repo_abs/.git already exists, skipping git init"
   fi
 done
 
 # 3. install framework into orchestrator/
 echo ""
 echo "▶ Installing framework into $ORCH_DIR/"
-"$SCRIPT_DIR/install" --target "$ORCH_DIR" --force
+"$REPO_ROOT/bin/install" --target "$ORCH_DIR" --force
 
 # 4. write HarnessXP.yml
 write_config "$ORCH_DIR/HarnessXP.yml"
 echo "  ✓ $ORCH_DIR/HarnessXP.yml"
+
+# 4b. make the orchestrator its own git repo
+if [ ! -d "$ORCH_DIR/.git" ]; then
+  ( cd "$ORCH_DIR" && git init -q )
+  echo "  ✓ git init in $ORCH_DIR/"
+else
+  echo "  ↷ $ORCH_DIR/.git already exists, skipping git init"
+fi
 
 # 5. for each business repo: write CLAUDE.md + .gitignore additions
 echo ""
 echo "▶ Generating CLAUDE.md for each business repo"
 for r in "${REPOS[@]}"; do
   IFS=':' read -r rname rpath rrole rkind <<< "$r"
-  write_repo_claude_md "$rpath" "$rname" "$rpath" "$rrole" "$rkind"
-  write_repo_gitignore "$rpath"
+  case "$rpath" in
+    /*) repo_abs="$rpath" ;;
+    *)  repo_abs="$ORCH_DIR/$rpath" ;;
+  esac
+  write_repo_claude_md "$repo_abs" "$rname" "$rpath" "$rrole" "$rkind"
+  write_repo_gitignore "$repo_abs"
+  # create the sync destination so the first `sync-shared.sh all` works.
+  case "$rkind" in
+    app) shared_t="lib/shared" ;;
+    *)   shared_t="src/shared" ;;
+  esac
+  if [ ! -d "$repo_abs/$shared_t" ]; then
+    mkdir -p "$repo_abs/$shared_t"
+    echo "  ✓ created $repo_abs/$shared_t/ (shared_target)"
+  fi
 done
+
+# 5b. commit the scaffold files in repos that have no commits yet.
+# Committing BEFORE create-worktrees matters: the worktree is forked from
+# the default branch, so the .gitignore (and .openspec ignore entry) must
+# be in that first commit or workers will commit the .openspec symlink.
+for r in "${REPOS[@]}"; do
+  IFS=':' read -r rname rpath _ _ <<< "$r"
+  case "$rpath" in
+    /*) repo_abs="$rpath" ;;
+    *)  repo_abs="$ORCH_DIR/$rpath" ;;
+  esac
+  if ! ( cd "$repo_abs" && git rev-parse --quiet --verify HEAD >/dev/null 2>&1 ); then
+    ( cd "$repo_abs" && touch .gitkeep && \
+      git add -- .gitkeep CLAUDE.md .gitignore 2>/dev/null && \
+      git -c user.email="init@harnessxp.local" -c user.name="HarnessXP Init" \
+        commit -q -m "init: HarnessXP scaffold for $rname" ) || true
+    echo "  ✓ initial commit in $repo_abs/"
+  fi
+done
+
+# 5c. commit the orchestrator if it has no commits yet
+if ( cd "$ORCH_DIR" && git rev-parse --quiet --verify HEAD >/dev/null 2>&1 ); then
+  echo "  ↷ $ORCH_DIR already has commits, skipping initial commit"
+else
+  ( cd "$ORCH_DIR" && git add -A && \
+    git -c user.email="init@harnessxp.local" -c user.name="HarnessXP Init" \
+      commit -q -m "init: HarnessXP orchestrator for $PROJECT_NAME" ) || true
+  echo "  ✓ initial commit in $ORCH_DIR/"
+fi
 
 # 6. root-level convenience symlink
 ln -sf "$ORCH_DIR/HarnessXP.yml" "./HarnessXP.yml" 2>/dev/null || cp "$ORCH_DIR/HarnessXP.yml" "./HarnessXP.yml"
@@ -304,10 +358,20 @@ echo ""
 echo "Layout:"
 echo "  ./"
 echo "  ├── $ORCH_DIR/        # Source of Truth (specs, plans, handoffs)"
-echo "  ├── HarnessXP.yml   # root symlink/copy"
+echo "  ├── HarnessXP.yml     # root symlink/copy"
+NREPOS=${#REPOS[@]}
+i=0
 for r in "${REPOS[@]}"; do
   IFS=':' read -r rname rpath _ _ <<< "$r"
-  echo "  └── $rpath/   # $rname"
+  case "$rpath" in
+    /*) repo_abs="$rpath" ;;
+    *)  repo_abs="$ORCH_DIR/$rpath" ;;
+  esac
+  i=$((i + 1))
+  prefix="├──"
+  [ "$i" = "$NREPOS" ] && prefix="└──"
+  disp=$(python3 -c "import os,sys; print(os.path.relpath(sys.argv[1]))" "$repo_abs" 2>/dev/null || echo "$repo_abs")
+  echo "  $prefix $disp/   # $rname"
 done
 echo ""
 echo "Next steps:"

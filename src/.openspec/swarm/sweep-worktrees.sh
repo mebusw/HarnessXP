@@ -40,9 +40,10 @@ python3 - "$CONFIG" "$TMP" <<'PYEOF'
 import sys, yaml
 cfg_path, out = sys.argv[1], sys.argv[2]
 cfg = yaml.safe_load(open(cfg_path))
-print(f"orchestrator|.|{cfg.get('orchestrator', '.')}")
-for r in cfg.get('repos', []):
-    print(f"{r['name']}|{r.get('path','')}|{r.get('default_branch','main')}")
+with open(out, 'w') as f:
+    f.write(f"orchestrator|.|\n")
+    for r in cfg.get('repos', []):
+        f.write(f"{r['name']}|{r.get('path','')}|{r.get('default_branch','main')}\n")
 PYEOF
 
 confirm() {
@@ -72,17 +73,28 @@ while IFS='|' read -r name path default; do
       done
     fi
   fi
+  # local-only fallback (no origin configured)
+  if [ -z "$default" ]; then
+    for try in main master; do
+      if (cd "$RR" && git show-ref --verify --quiet "refs/heads/$try"); then default="$try"; break; fi
+    done
+  fi
+  if [ -z "$default" ]; then
+    default=$(cd "$RR" && git symbolic-ref --quiet --short HEAD 2>/dev/null || true)
+  fi
   if [ -z "$default" ]; then
     echo "  ✗ cannot determine default branch, skipping"
     continue
   fi
 
   # enumerate worktrees
+  RR_REAL="$(cd "$RR" && pwd -P)"
   while IFS= read -r line; do
     wt_path=$(echo "$line" | awk '{print $1}')
     wt_sha=$(echo "$line" | awk '{print $2}')
     wt_branch=$(echo "$line" | awk '{print $3}')
-    [ "$wt_path" = "$RR" ] && continue  # skip main checkout
+    wt_real="$(cd "$wt_path" 2>/dev/null && pwd -P || echo "$wt_path")"
+    [ "$wt_real" = "$RR_REAL" ] && continue  # skip the main checkout
 
     # how many unique commits on this branch vs default?
     unique=$(cd "$RR" && git rev-list --count "$default".."$wt_branch" 2>/dev/null || echo 0)
@@ -111,7 +123,7 @@ while IFS='|' read -r name path default; do
   done < <(cd "$RR" && git worktree list --porcelain | awk '
     /^worktree /{path=$2}
     /^HEAD /{sha=$2}
-    /^branch /{branch=$3; sub("refs/heads/","",branch); print path" "sha" "branch}
+    /^branch /{branch=$2; sub("refs/heads/","",branch); print path" "sha" "branch}
   ')
 
   # always prune stale worktree records (detached etc.)
@@ -123,4 +135,9 @@ echo ""
 echo "============================================================"
 echo "Summary: removed=$removed_total   alerted=$alerted_total"
 echo "============================================================"
-[ "$alerted_total" -gt 0 ] && echo "" && echo "Alerted worktrees have unmerged unique commits. Review with: git log <branch>" && echo "  (do not force-delete with -D; cherry-pick or merge first)"
+if [ "$alerted_total" -gt 0 ]; then
+  echo ""
+  echo "Alerted worktrees have unmerged unique commits. Review with: git log <branch>"
+  echo "  (do not force-delete with -D; cherry-pick or merge first)"
+fi
+exit 0

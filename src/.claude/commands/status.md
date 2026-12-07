@@ -17,7 +17,7 @@ Aggregates:
 
 - `tasks.yaml` (per-task state)
 - `.openspec/handoff/` (what's been written)
-- `.openspec/registry/reviews/` (verdicts)
+- `.openspec/reviews/` (verdicts)
 - `git log` on each repo's default branch (recent merges)
 - Active worktrees
 
@@ -28,7 +28,7 @@ into a single human-readable summary.
 1. Parse `tasks.yaml`. For each task, know its `id`, `feature`,
    `status`, `depends_on`.
 2. Walk `.openspec/handoff/` and count handoffs per FEATURE.
-3. Walk `.openspec/registry/reviews/` and tally verdicts.
+3. Walk `.openspec/reviews/` and tally verdicts.
 4. For each repo in `HarnessXP.yml`, show:
    - Current HEAD on default branch
    - Last 3 commits

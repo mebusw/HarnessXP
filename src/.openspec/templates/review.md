@@ -1,6 +1,6 @@
 <!--
   Template: review.md
-  Path:     .openspec/registry/reviews/<FEATURE>/<TASK-ID>.md
+  Path:     .openspec/reviews/<FEATURE>/<TASK-ID>.md
   Owner:    reviewer
   Invoked:  by /review <FEATURE>
   Read by:  merge-all.sh (greps **Verdict**: line), human

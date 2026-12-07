@@ -101,9 +101,10 @@ either:
 
 In HarnessXP, `release_order` in `HarnessXP.yml` makes the
 order explicit. The `merge-all.sh` script walks the order, with
-optional `release_gate: true` halts between repos. This is the
-**2nd** thing you discover you needed, after you've shipped
-a frontend change before the backend change and broken prod.
+optional `release_blocker: true` + `RELEASE_GATE=1` halts between
+repos. This is the **2nd** thing you discover you needed, after
+you've shipped a frontend change before the backend change and
+broken prod.
 
 ---
 
@@ -182,8 +183,8 @@ multi-repo coordination:
    `openspec/specs/` to `.openspec/specs/`.
 2. Move your shared contracts to that orchestrator's
    `.openspec/shared/`.
-3. In each other repo, add `shared/` as a symlink to the
-   orchestrator's `.openspec/shared/`.
+3. In each other repo, run `sync-shared.sh` to copy the
+   orchestrator's `.openspec/shared/` into `shared/`.
 4. Replace your apply flow with HarnessXP's `/swarm` +
    `/review` + `/merge`.
 5. Keep OpenSpec's archive if you like it; it's a separate

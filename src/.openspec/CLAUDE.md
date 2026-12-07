@@ -49,7 +49,7 @@ this is the load-bearing design.
 | PROPOSED → IN_PROGRESS | `launch-agents.sh` | `swarm/launch-agents.sh` |
 | IN_PROGRESS → REVIEWED | reviewer agent | `agents/reviewer.md` |
 | REVIEWED → MERGED | `merge-all.sh` | `swarm/merge-all.sh` |
-| REVIEWED → IN_PROGRESS (rollback) | `/review` REQUEST_CHANGES | `commands/review.md` |
+| REVIEWED → IN_PROGRESS (rollback) | reviewer agent | `agents/reviewer.md` |
 
 **No BLOCKED state.** When a task is genuinely stuck, mark it
 REQUEST_CHANGES in the review and write the explanation in the
@@ -89,8 +89,8 @@ next sync will overwrite it — that's intentional.
   feature: AUTH               # required, matches plans/ and handoff/ dir
   owner: architect            # required, agent role name (see agents.yaml)
   app_repo: orchestrator      # required: orchestrator | <repo-name-from-config>
-  branch: feat/auth-001-arch  # required, branch name in the repo
-  worktree: wt-auth-001       # required, worktree dir under <repo-root>
+  branch: feat/auth-001-arch  # required for workers; null for umbrella/retroactive
+  worktree: wt-auth-001       # required for workers; null for umbrella/retroactive
   task_file: .openspec/tasks/AUTH/AUTH-001.md   # required
   depends_on: []              # optional, list of task IDs
   status: PROPOSED            # required

@@ -10,30 +10,34 @@
 
 You own:
 
-- `.openspec/registry/reviews/<FEATURE>/<TASK-ID>.md` (your output)
+- `.openspec/reviews/<FEATURE>/<TASK-ID>.md` (your output)
+- The `status:` field of the tasks you reviewed:
+  `IN_PROGRESS` → `REVIEWED` on approval,
+  `REVIEWED` → `IN_PROGRESS` on `REQUEST_CHANGES`
 - The decision: `APPROVED` or `REQUEST_CHANGES` (or `APPROVED_WITH_FOLLOWUPS`)
 
 You do **not** own:
 
 - The worker's code (you read it; you don't edit it)
-- `tasks.yaml` status (the script does that — but your review is
-  the trigger)
+- Any status outside the tasks you just reviewed
 - Any other repo
 
 ---
 
 ## 2. How you receive work
 
-`/review <FEATURE>` invokes you. It will list every task in
-`status: REVIEWED` (the script flips `IN_PROGRESS` → `REVIEWED`
-after the handoff lands; the reviewer is the one that
-REVIEWED → MERGED, but in the script's flow the reviewer just
-decides the verdict).
+`/review <FEATURE>` invokes you, or the master controller
+dispatches you from `/swarm` via the umbrella task once every
+worker handoff is on disk. For each task:
 
-Actually: the correct flow is — agent's handoff is written → script
-flips to `REVIEWED` → you read each one and produce a verdict file
-→ if APPROVED, `merge-all.sh` flips to `MERGED`; if REQUEST_CHANGES,
-the task goes back to `IN_PROGRESS` for rework.
+1. Read the worker's handoff at
+   `.openspec/handoff/<FEATURE>/<TASK-ID>.md`.
+2. Run the checklist below and write the verdict file.
+3. Flip the task's `status:` in `tasks.yaml`:
+   - `APPROVED` / `APPROVED_WITH_FOLLOWUPS` → `REVIEWED`
+   - `REQUEST_CHANGES` → `IN_PROGRESS` (rework)
+
+`merge-all.sh` later flips `REVIEWED` → `MERGED`. You never merge.
 
 ---
 
@@ -90,7 +94,7 @@ For each task, in order:
 
 ## 4. Writing the verdict
 
-Write to `.openspec/registry/reviews/<FEATURE>/<TASK-ID>.md`:
+Write to `.openspec/reviews/<FEATURE>/<TASK-ID>.md`:
 
 ```markdown
 # Review: <TASK-ID>
@@ -129,17 +133,18 @@ line.
 
 ## 5. State transitions
 
-Your verdict triggers the script:
+Your verdict drives the transition:
 
-| Your verdict | Script does |
+| Your verdict | What happens |
 |---|---|
-| `APPROVED` | `merge-all.sh` proceeds to merge. |
-| `APPROVED_WITH_FOLLOWUPS` | `merge-all.sh` proceeds to merge; follow-ups tracked in your file, not the state machine. |
-| `REQUEST_CHANGES` | `merge-all.sh` halts for this task; status rolls back to `IN_PROGRESS`; the original worker is re-invoked (or a new one) with your required-changes list. |
+| `APPROVED` | You set status → `REVIEWED`; `merge-all.sh` proceeds to merge. |
+| `APPROVED_WITH_FOLLOWUPS` | You set status → `REVIEWED`; follow-ups tracked in your file, not the state machine. |
+| `REQUEST_CHANGES` | You set status → `IN_PROGRESS`; the required-changes list is your file. The next `launch-agents.sh` re-dispatches the worker. |
 
-You do NOT directly edit `tasks.yaml`. The script reads your verdict
-file and updates status. This separation is load-bearing — it's how
-`merge-all.sh` stays auditable.
+Update only the `status:` field for the tasks in your verdict
+batch. Do not touch any other field, and do not merge anything.
+This separation is load-bearing — it's how `merge-all.sh` stays
+auditable.
 
 ---
 

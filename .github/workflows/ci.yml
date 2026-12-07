@@ -24,17 +24,63 @@ jobs:
       - name: Validate HarnessXP.yml (if present)
         run: |
           if [ -f HarnessXP.yml ]; then
+            TARGET=HarnessXP.yml
+          elif [ -f HarnessXP.yml.example ]; then
+            TARGET=HarnessXP.yml.example
+          else
+            TARGET=""
+          fi
+          if [ -n "$TARGET" ]; then
             python3 -c "
-          import yaml, json
-          cfg = yaml.safe_load(open('HarnessXP.yml'))
-          schema = json.load(open('schemas/HarnessXP.schema.json'))
+          import yaml, json, sys
+          cfg = yaml.safe_load(open('$TARGET'))
+          schema = json.load(open('schemas/harnessxp.schema.json'))
           import jsonschema
           jsonschema.validate(cfg, schema)
-          print('HarnessXP.yml: valid')
+          print('$TARGET: valid')
           "
           else
-            echo 'no HarnessXP.yml in this repo (the framework repo itself); skipping'
+            echo 'no config file in this repo; skipping'
           fi
+
+      - name: Validate the demo config and registry
+        run: |
+          python3 -c "
+          import yaml, json, jsonschema
+          jsonschema.validate(
+              yaml.safe_load(open('examples/multi-repo-demo/orchestrator/HarnessXP.yml')),
+              json.load(open('schemas/harnessxp.schema.json')))
+          jsonschema.validate(
+              yaml.safe_load(open('examples/multi-repo-demo/orchestrator/.openspec/registry/tasks.yaml')),
+              json.load(open('schemas/tasks.schema.json')))
+          print('demo config + tasks: valid')
+          "
+
+  init-smoke:
+    name: bin/init scaffolds a lint-clean project
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install pyyaml
+        run: pip install pyyaml
+
+      - name: scaffold + lint
+        run: |
+          set -e
+          tmp="$(mktemp -d)"
+          cd "$tmp"
+          mkdir proj && cd proj
+          "$GITHUB_WORKSPACE/bin/init" \
+            --name proj \
+            --repo backend:../backend:api-server:service \
+            --repo web:../web:web-frontend:web
+          "$GITHUB_WORKSPACE/bin/lint" ./orchestrator
 
   lint-scripts:
     name: bash -n on every swarm script
@@ -45,7 +91,7 @@ jobs:
       - name: bash syntax check
         run: |
           set -e
-          for f in $(find src/.openspec/swarm -name '*.sh'); do
+          for f in $(find src/.openspec/swarm -name '*.sh') bin/*.sh; do
             echo "checking $f"
             bash -n "$f"
           done

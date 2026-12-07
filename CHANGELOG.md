@@ -7,6 +7,32 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Fixed
+- `merge-all.sh` now recognizes the canonical `**Verdict**: APPROVED`
+  and `APPROVED_WITH_FOLLOWUPS` verdicts (older `## Verdict` forms
+  still work); an unfilled verdict template is treated as ambiguous
+  and not merged.
+- `merge-all.sh` accepts a `<FEATURE>` filter, always processes the
+  orchestrator last, supports local-only repos without an `origin`,
+  and rolls back to the captured pre-merge SHA.
+- `launch-agents.sh` runs `claude` serially (no recursion), skips
+  umbrella tasks, rolls the task back to PROPOSED on launch failure,
+  and passes `--dangerously-skip-permissions` only when opted in via
+  `HX_CLAUDE_FLAGS`.
+- `create-worktrees.sh`, `sync-shared.sh`, `sweep-worktrees.sh`, and
+  `collect-handoff.sh` now write their Python output to temp files,
+  so worktree/branch/repo maps are no longer empty on macOS bash 3.2.
+- `bin/init` resolves the framework root correctly, `git init`s the
+  orchestrator, creates each repo's `shared_target` directory, and
+  makes an initial commit in every repo so worktrees inherit
+  `.gitignore`.
+- Review verdicts live under `.openspec/reviews/` (not
+  `.openspec/registry/reviews/`), and the reviewer owns the
+  IN_PROGRESS/REVIEWED transitions.
+- Config schema uses `release_blocker`, `script_options.build_check`
+  / `release_gate` / `agent_timeout`; the example config is
+  `HarnessXP.yml.example`.
+
 ## [0.1.0] - 2026-06-28
 
 ### Added
@@ -28,9 +54,9 @@ and this project adheres to
 - 3 registry examples in `src/.openspec/registry/`:
   `tasks.yaml`, `agents.yaml`, `contract-checklist.yaml`
 - 3 JSON schemas in `schemas/`:
-  `HarnessXP.schema.json`, `tasks.schema.json`,
+  `harnessxp.schema.json`, `tasks.schema.json`,
   `agents.schema.json`
-- 9 docs in `docs/`:
+- 10 docs in `docs/`:
   `quickstart.md`, `architecture.md`, `state-machine.md`,
   `commands.md`, `scripts.md`, `comparison.md`,
   `why-not-openspec.md`, `troubleshooting.md`, `agents.md`,
@@ -70,4 +96,6 @@ and this project adheres to
   `/plan`, `/swarm`, `/review`, `/hotfix`: each command shows the
   full input contract (spec全文, plan-template, HarnessXP.yml,
   current registry) that the subagent receives.
-- **`/swarm` documents umbrella task auto-dispatch** in step 8.
+- **`/swarm` documents umbrella reviewer dispatch** in step 8
+  (the master controller dispatches it; `launch-agents.sh` only
+  launches worker tasks).

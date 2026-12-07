@@ -30,10 +30,10 @@ verdict file, in the `release_order` declared in `HarnessXP.yml`:
 6. Append `--- Merged at: <sha> ---` to the handoff file.
 7. Update `tasks.yaml`: REVIEWED → MERGED, add `last_verification`.
 
-If `RELEASE_GATE=1` is set (the default), the script halts after
-each repo marked `release_gate: true` in `HarnessXP.yml` and asks
-the user to run a smoke test before continuing. Use
-`RELEASE_GATE=0` (or `--no-gate`) to skip.
+If `RELEASE_GATE=1` is set (opt-in; the config default is `0`),
+the script halts after each repo marked `release_blocker: true` in
+`HarnessXP.yml` and asks the user to run a smoke test before
+continuing. Use `RELEASE_GATE=0` (or `--no-gate`) to skip.
 
 ## Pre-flight
 
@@ -50,10 +50,11 @@ No owner suffix. The following patterns are forbidden:
 - ❌ `<TASK-ID>-api.md` / `-backend.md` / `-web.md` / `-mp.md` / `-admin.md`
 - ❌ `<TASK-ID>-review.md` / `-umbrella.md` / `-doc.md`
 
-If `merge-all.sh` sees a verdict file with a non-canonical name
-(e.g. `USER_AUTH-001-reviewer.md`), it halts. The owner info
-goes in the file body as a `## Owner` section, not in the
-filename. This rule is what makes `collect-handoff.sh` and
+If a verdict file has a non-canonical name (e.g.
+`USER_AUTH-001-reviewer.md`), it is ignored and the task is
+skipped because `merge-all.sh` looks only for `<TASK-ID>.md`. The
+owner info goes in the file body as a `## Owner` section, not in
+the filename. This rule is what makes `collect-handoff.sh` and
 `merge-all.sh` glob patterns simple (`<TASK-ID>.md`).
 
 ## Steps
@@ -77,8 +78,7 @@ filename. This rule is what makes `collect-handoff.sh` and
 - N merges across N repos, all in the order from `release_order`
 - `tasks.yaml` updated: REVIEWED → MERGED for each
 - Handoff files annotated with `--- Merged at: <sha> ---`
-- A summary log on stdout (and at
-  `.openspec/registry/merge-log/<FEATURE>-<timestamp>.log`)
+- A summary log on stdout
 
 ## When to refuse
 

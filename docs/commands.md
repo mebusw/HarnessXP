@@ -52,12 +52,18 @@ See `.claude/commands/plan.md`.
 
 ## `/swarm <FEATURE_ID> [--parallel]`
 
-Orchestration flow. 3 steps:
+Orchestration flow. 4 steps:
 1. `create-worktrees.sh <FEATURE>` — makes `wt-<task-id>` in
    each repo
-2. `launch-agents.sh [--parallel] <FEATURE>` — dispatches
-   subagents, polls for handoffs
-3. Reports
+2. `sync-shared.sh all` — pulls the latest contracts into each
+   business repo
+3. `launch-agents.sh [--parallel] <FEATURE>` — dispatches
+   worker subagents, polls for handoffs
+4. If the plan ends with an umbrella reviewer task
+   (`<FEATURE>-<N+1>`, `app_repo: orchestrator`), the master
+   controller dispatches the reviewer once all worker handoffs
+   exist. `launch-agents.sh` launches only the worker tasks and
+   skips the umbrella task (which has no branch/worktree).
 
 **Refuses if**:
 - No PROPOSED tasks for this FEATURE
@@ -75,8 +81,11 @@ See `.claude/commands/swarm.md`.
 ## `/review <FEATURE_ID> [<TASK-ID>]`
 
 Runs the reviewer agent for one or every task with `status:
-REVIEWED`. Writes a verdict file at
-`.openspec/registry/reviews/<FEATURE>/<TASK-ID>.md`.
+IN_PROGRESS` and a `READY_FOR_REVIEW` handoff. Writes a verdict
+file at `.openspec/reviews/<FEATURE>/<TASK-ID>.md` and flips the
+task status:
+- `APPROVED` / `APPROVED_WITH_FOLLOWUPS` → `REVIEWED`
+- `REQUEST_CHANGES` → stays `IN_PROGRESS` for rework
 
 The first line `**Verdict**:` is what `merge-all.sh` greps for.
 Be exact: `APPROVED`, `REQUEST_CHANGES`, or
@@ -102,8 +111,9 @@ The most load-bearing command. For every APPROVED task, in
 6. Annotate handoff with `--- Merged at: <sha> ---`
 7. Update `tasks.yaml`: REVIEWED → MERGED
 
-`RELEASE_GATE=1` (default) halts after each `release_gate: true`
-repo. `--no-gate` skips all gates.
+`RELEASE_GATE=1` halts after each `release_blocker: true` repo;
+the default is `0` (see `script_options.release_gate`). `--no-gate`
+forces all gates off.
 
 **Refuses if**:
 - No APPROVED verdicts
@@ -141,20 +151,21 @@ See `.claude/commands/status.md`.
 
 ---
 
-## `/hotfix <repo-name> <one-line description>`
+## `/hotfix <TASK-ID> <app-repo> <commit-sha> [-y]`
 
-Skip spec/plan/swarm chain. Single task, no spec, no plan, no
-cross-repo coordination, no release gate. Target: <15 min for
-a true one-liner.
+Skip the spec/plan/swarm chain. Retroactively document a commit
+that is already on a business repo's default branch — a true
+one-liner fix. No spec, no plan, no cross-repo coordination, no
+release gate. Target: <15 min.
 
-Generates task ID `HOTFIX-YYYYMMDD-NN`. Auto-writes the task
-file with permissive defaults. Then runs the abbreviated flow
-(create → launch → review → merge with `RELEASE_GATE=0`).
+Writes a retrospective handoff + review file for the hotfix task,
+records `HOTFIX-YYYYMMDD-NN` in `tasks.yaml`, and links the commit
+SHA as the verification evidence. `-y` auto-confirms.
 
 **Refuses if**:
-- The "one-line" turns out to need a spec after investigation
-- The fix touches >2 repos
-- The fix touches `shared/`
+- The task is not actually a one-liner (investigate → use `/spec`)
+- The commit is not on the app repo's default branch
+- The commit touches >2 repos or anything under `shared/`
 - The repo's CI is currently red
 
 **Post-hotfix checklist** (the command prints this):

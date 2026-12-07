@@ -5,10 +5,11 @@
 # shared_target (configured in HarnessXP.yml).
 #
 # Usage:
-#   bash sync-shared.sh <repo-name>            # one repo
-#   bash sync-shared.sh all                    # every repo in config
-#   bash sync-shared.sh --check all            # verify only, don't write
-#   bash sync-shared.sh --check <repo-name>    # verify one
+#   bash sync-shared.sh                       # every repo in config (default)
+#   bash sync-shared.sh <repo-name>           # one repo
+#   bash sync-shared.sh all                   # every repo in config
+#   bash sync-shared.sh --check all           # verify only, don't write
+#   bash sync-shared.sh --check <repo-name>   # verify one
 #
 # The destination path is repos[].shared_target from HarnessXP.yml.
 # Typical values: src/shared (Node/RN), lib/shared (Flutter).
@@ -40,13 +41,8 @@ fi
 
 TARGETS=("$@")
 if [ ${#TARGETS[@]} -eq 0 ]; then
-  cat <<EOF >&2
-Usage: $0 [--check] {<repo-name>|all}
-
-  --check    verify contracts are in sync, do not write
-  all        iterate every repo in HarnessXP.yml
-EOF
-  exit 1
+  # Default: sync every repo, like `sync-shared.sh all`.
+  TARGETS=("all")
 fi
 
 # load repo map
@@ -56,8 +52,9 @@ python3 - "$CONFIG" "$TMP_REPOS" <<'PYEOF'
 import sys, yaml
 cfg_path, out = sys.argv[1], sys.argv[2]
 cfg = yaml.safe_load(open(cfg_path))
-for r in cfg.get('repos', []):
-    print(f"{r['name']}|{r.get('path','')}|{r.get('shared_target','')}")
+with open(out, 'w') as f:
+    for r in cfg.get('repos', []):
+        f.write(f"{r['name']}|{r.get('path','')}|{r.get('shared_target','')}\n")
 PYEOF
 
 repo_path() {

@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Thin wrapper so both `bin/sanitize` and `bin/sanitize.sh` work.
+exec "$(cd "$(dirname "$0")" && pwd)/sanitize.sh" "$@"

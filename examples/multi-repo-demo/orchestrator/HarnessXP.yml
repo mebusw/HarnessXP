@@ -1,0 +1,63 @@
+# HarnessXP.yml — demo config
+#
+# This is the config for the 3-repo demo (backend + web + mobile).
+# In a real project, you'd run bin/init with --repo flags to
+# generate this.
+
+version: "0.1.0"
+project: multi-repo-demo
+orchestrator: "."
+
+repos:
+  - name: backend
+    path: ../backend
+    role: api-server
+    kind: service
+    default_branch: main
+    test_command: "npm test"
+    build_command: "node --check src/server.js"
+    shared_target: src/shared
+    agents: [backend-coder]
+    release_blocker: true
+
+  - name: web
+    path: ../web
+    role: web-frontend
+    kind: web
+    default_branch: main
+    test_command: "npm run build"
+    build_command: "npm run build"
+    shared_target: src/shared
+    agents: [web-coder]
+    release_blocker: false
+
+  - name: mobile
+    path: ../mobile
+    role: mobile-app
+    kind: app
+    default_branch: main
+    test_command: "flutter analyze"
+    build_command: "flutter build apk --debug"
+    shared_target: lib/shared
+    agents: [mobile-coder]
+    release_blocker: false
+
+release_order:
+  - backend
+  - web
+  - mobile
+
+shared_contracts:
+  - openapi.yaml
+
+status_machine:
+  - PROPOSED
+  - IN_PROGRESS
+  - REVIEWED
+  - MERGED
+
+script_options:
+  agent_timeout: 1800
+  build_check: 0
+  release_gate: 0
+  bash_3_2_compat: true

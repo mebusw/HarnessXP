@@ -112,10 +112,13 @@ See `.claude/agents/docs-writer.md`.
 
 ## 6. `reviewer`
 
-**Owns**: `.openspec/registry/reviews/<FEATURE>/<TASK-ID>.md`
+**Owns**: `.openspec/reviews/<FEATURE>/<TASK-ID>.md`, plus the
+`status:` field of the tasks it reviewed (`IN_PROGRESS` →
+`REVIEWED` on approval, back to `IN_PROGRESS` on
+`REQUEST_CHANGES`)
 
-**Does not own**: the worker's code, `tasks.yaml`, any other
-repo
+**Does not own**: the worker's code, any status outside its
+review batch, any other repo
 
 **The 6-point checklist**:
 1. File boundary (only "Allowed files" touched)

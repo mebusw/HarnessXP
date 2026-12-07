@@ -75,8 +75,8 @@ Plan 末尾必须追加一个 reviewer-only task：
 **名字本身带 `-umbrella-review` 后缀是允许的**（这是 task_file 的命名约定，不是 handoff/review 命名约定），
 内容是 reviewer 的简报：列 worker task 列表、列要对照的 `shared/` 文件、列 verdict 输出位置。
 
-`launch-agents.sh` 会在所有 worker task 的 handoff 落盘后，自动 dispatch reviewer subagent 跑这个 umbrella task，
-**不需要** 用户手动 `/review`。
+`/swarm` 的主控会在所有 worker task 的 handoff 落盘后 dispatch reviewer subagent 跑这个 umbrella task
+（`launch-agents.sh` 只启动 worker task），**不需要** 用户手动 `/review`。
 
 ## 不写 business code
 

@@ -11,8 +11,8 @@
 | State         | Meaning                                        | Set by                   |
 |---------------|------------------------------------------------|--------------------------|
 | `PROPOSED`    | Architect has written the task, nothing started | architect (via `/plan`)  |
-| `IN_PROGRESS` | A worker is working (or has worked) on the task | `launch-agents.sh`       |
-| `REVIEWED`    | Worker has handed off; reviewer hasn't run yet | `launch-agents.sh`       |
+| `IN_PROGRESS` | A worker is working (or has worked) on the task | `launch-agents.sh` (to start), reviewer (to send back) |
+| `REVIEWED`    | Worker handed off; reviewer approved the verdict | reviewer agent           |
 | `MERGED`      | Merged into the default branch                 | `merge-all.sh`           |
 
 There is **no BLOCKED** state. "Blocked" is encoded in the
@@ -61,40 +61,45 @@ run is a no-op for that task.
 
 ### 2.3 IN_PROGRESS → REVIEWED
 
-Who: `launch-agents.sh`.
+Who: the reviewer agent (dispatched by `/swarm`'s umbrella task on a
+normal plan, or by `/review` on a legacy plan).
 
-What triggers it: the handoff file appears at
-`.openspec/handoff/<FEATURE>/<TASK-ID>.md`.
+What triggers it: the reviewer has read the handoff and written an
+`APPROVED` or `APPROVED_WITH_FOLLOWUPS` verdict to
+`.openspec/reviews/<FEATURE>/<TASK-ID>.md`.
 
-The script polls for the file. When it appears, the script:
-1. Reads the handoff's `## Status:` field
-2. If `READY_FOR_REVIEW` → flips status to REVIEWED
-3. If `BLOCKED` or `BLOCKED_ON_BUG` → status stays at
-   IN_PROGRESS; the human is expected to investigate
-4. The `## Status:` field is the worker's report; the state
-   machine's status is the script's verdict
+The reviewer:
+1. Reads the handoff at
+   `.openspec/handoff/<FEATURE>/<TASK-ID>.md`
+2. Runs the 6-point checklist (see `.claude/agents/reviewer.md`)
+3. Writes the verdict file
+4. Flips status → REVIEWED for this task
 
-This separation is load-bearing. The worker can say "I'm done"
-or "I'm stuck" in the handoff, but the state machine is
-authoritative.
+The worker's `## Status:` field is its report; the state machine is
+the reviewer's verdict. This separation is load-bearing: the worker
+can say "I'm done" or "I'm stuck", but only the reviewer's verdict
+advances the task.
 
-### 2.4 REVIEWED → IN_PROGRESS (rollback)
+### 2.4 IN_PROGRESS / REVIEWED → IN_PROGRESS (rework)
 
-Who: `merge-all.sh` (driven by the reviewer's verdict).
+Who: the reviewer agent.
 
 What triggers it: the reviewer writes a verdict file with
 `**Verdict**: REQUEST_CHANGES`.
 
-The script:
-1. Reads the verdict file
-2. Rolls the status back to IN_PROGRESS
-3. The task's handoff file is updated with a "reviewer
-   requested changes" note
-4. The next `launch-agents.sh` re-dispatches the worker (the
-   required-changes list is appended to the task file)
+The reviewer:
+1. Writes the verdict file with the required-changes list
+2. Ensures the task's status is `IN_PROGRESS` (a first-pass review
+   is already `IN_PROGRESS`, so usually nothing changes; reopening
+   an `APPROVED` task flips `REVIEWED` back to `IN_PROGRESS`)
+3. Appends a "reviewer requested changes" note to the handoff
 
-This is the rework loop. It's explicit and visible: every
-REVIEWED → IN_PROGRESS transition is recorded in the merge log.
+The next `launch-agents.sh` run re-dispatches the worker (the
+required-changes list is already in the verdict file and the
+handoff). This is the rework loop — explicit and visible.
+
+Note: `merge-all.sh` never rolls a task back. It only merges tasks
+that are already `REVIEWED` with an `APPROVED` verdict.
 
 ### 2.5 REVIEWED → MERGED
 

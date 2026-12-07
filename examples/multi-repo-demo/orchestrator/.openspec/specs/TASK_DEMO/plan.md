@@ -44,7 +44,7 @@ practice you can parallelize them with `--parallel`.
 |---|---|---|
 | Backend `GET /api/tasks` doesn't match `openapi.yaml` | low | The test in TASK_DEMO-001 asserts the contract shape |
 | Web and mobile ship with different task field names | low | Both consume `shared/openapi.yaml`'s `Task` schema |
-| Backend merge lands but the consumers' branches are stale | low | `release_gate: true` on backend halts the orchestrator |
+| Backend merge lands but the consumers' branches are stale | low | `release_blocker: true` on backend + `RELEASE_GATE=1` halts the orchestrator |
 
 ## Tasks (summary)
 

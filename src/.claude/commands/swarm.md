@@ -1,5 +1,5 @@
 ---
-description: 按 registry 在多个业务仓里创建 worktree 并启动 Subagent；umbrella reviewer task 会在所有 worker 完成后自动跑
+description: 按 registry 在多个业务仓里创建 worktree 并启动 Subagent；umbrella reviewer task 由主控在所有 worker 完成后 dispatch
 argument-hint: "<FEATURE_ID> [-p|--parallel]"
 allowed-tools: Read, Bash, Glob, Grep, Agent, TodoWrite
 ---
@@ -43,24 +43,31 @@ allowed-tools: Read, Bash, Glob, Grep, Agent, TodoWrite
    - `PROPOSED` → `IN_PROGRESS`（atomic yaml edit）
    - 按 `app_repo` 解析出 worktree 绝对路径
    - 按 `owner` 加载 `.claude/agents/<owner>.md` 作为 system prompt
-   - 注入环境变量（`APP_REPO` / `WORKTREE_BASE` / `ORCHESTRATOR_ROOT` / `HANDOFF_DIR` / `SHARED_DIR`）
-   - 用 Agent 工具起 worker subagent，传入：
-     - task_file 全文
+   - 注入环境变量（`APP_REPO` / `WORKTREE_BASE` / `ORCHESTRATOR_ROOT` / `HANDOFF_DIR` / `REVIEW_DIR` / `SHARED_DIR`）
+   - 在 worktree 内启动 `claude`（串行）或开 tmux 窗口（`--parallel`），传入：
+     - task_file 路径与"Allowed files"约束
      - 对应 agent 的 system prompt
      - 当前 `.openspec/registry/tasks.yaml`
      - `HarnessXP.yml` 全文
      - 明确要求：worker 只写 task_file "Allowed files" 列出的文件，**不**碰 `.openspec/shared/`
    - 轮询 `.openspec/handoff/<FEATURE>/<TASK-ID>.md` 直到出现
    - 超时（`AGENT_TIMEOUT`，默认 1800s）→ 回滚 `status: PROPOSED` 让下次再 dispatch
+   - 跳过 umbrella / retroactive task（`branch: null` / `worktree: null`）
 7. **报告**：列每个 task 的最终 status、handoff 路径、任何失败。不要自动 merge。
-8. **Umbrella reviewer 自动 dispatch**（如果 plan 里有 `<FEATURE>-<N+1>` umbrella task）：
-   - 所有 worker handoff 落盘后，`launch-agents.sh` 看到 umbrella task 也是 `PROPOSED` 且 deps 全 MERGED
-   - 自动 dispatch reviewer subagent，传入：
+8. **Umbrella reviewer dispatch**（如果 plan 里有 `<FEATURE>-<N+1>` umbrella task）：
+   - **主控（本命令）** 在所有 worker handoff 落盘后 dispatch reviewer subagent；
+     `launch-agents.sh` **不会**启动 umbrella task（它只跑 worker task）
+   - reviewer subagent 输入：
      - 本 FEATURE 所有 worker task 的 task_file 全文
      - 所有 worker task 的 handoff 全文
      - reviewer 的 system prompt
-     - 明确要求：每个 worker task 写一份 verdict file 到 `.openspec/registry/reviews/<FEATURE>/<TASK-ID>.md`
-   - 写完自动更新 `tasks.yaml`：APPROVED → `REVIEWED`，REQUEST_CHANGES → 保持 `IN_PROGRESS`
+     - 明确要求：每个 worker task 写一份 verdict file 到 `.openspec/reviews/<FEATURE>/<TASK-ID>.md`
+   - reviewer subagent 写完 verdict 后**自己**同步 `tasks.yaml` 中它刚
+     review 的 task（reviewer 拥有这些 task 的 `status:` 字段）：
+     - `APPROVED` / `APPROVED_WITH_FOLLOWUPS` → `REVIEWED`
+     - `REQUEST_CHANGES` → `IN_PROGRESS`
+   - 主控在 reviewer 返回后校验这些 task 的 status；没按 verdict 更新
+     就报错，不要替它改
    - 用户**不需要**手动调 `/review`（除非走的是老式 plan）
 
 ## Pre-flight
@@ -87,7 +94,7 @@ bash .openspec/swarm/collect-handoff.sh <FEATURE_ID>   # 已完成的
 bash .openspec/swarm/collect-handoff.sh --missing      # 卡住的
 ```
 
-然后重跑 `launch-agents.sh <FEATURE_ID>`：只 dispatch 剩下的 `PROPOSED`（超时回滚的会再次 IN_PROGRESS）。
+然后重跑 `launch-agents.sh <FEATURE_ID>`：只 dispatch 剩下的 `PROPOSED`（超时或启动失败回滚的任务会再次变为 PROPOSED）。
 
 ## 输出
 

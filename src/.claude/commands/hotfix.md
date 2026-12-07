@@ -95,7 +95,7 @@ cat .openspec/templates/review.md
 
 ### 4. 写 review
 
-**文件**：`<orch_root>/.openspec/registry/reviews/<FEATURE>/<TASK-ID>.md`
+**文件**：`<orch_root>/.openspec/reviews/<FEATURE>/<TASK-ID>.md`
 
 > **verdict 强制 APPROVED**（retroactive 决策已落地；如果 reviewer 不同意修复方案，
 > 撤销该 commit 并走正规流程，不写 review）。
@@ -151,7 +151,7 @@ HANDOFF="<orch_root>/.openspec/handoff/<FEATURE>/<PREV-TASK-ID>.md"
 git add \
   .openspec/tasks/<FEATURE>/<TASK-ID>.md \
   .openspec/handoff/<FEATURE>/<TASK-ID>.md \
-  .openspec/registry/reviews/<FEATURE>/<TASK-ID>.md \
+  .openspec/reviews/<FEATURE>/<TASK-ID>.md \
   .openspec/handoff/<FEATURE>/<PREV-TASK-ID>.md \   # 上一条可选
   .openspec/registry/tasks.yaml
 git commit -m "chore(orchestrator): <TASK-ID> retroactive backfill (hotfix <app-repo> <commit-sha>)
@@ -176,7 +176,7 @@ retroactive 路径判断依据：<一句串 4 个核心 ✅ 条件>"
 [/hotfix] <TASK-ID> retroactive backfill complete
   spec:     .openspec/tasks/<FEATURE>/<TASK-ID>.md
   handoff:  .openspec/handoff/<FEATURE>/<TASK-ID>.md
-  review:   .openspec/registry/reviews/<FEATURE>/<TASK-ID>.md (APPROVED, retroactive)
+  review:   .openspec/reviews/<FEATURE>/<TASK-ID>.md (APPROVED, retroactive)
   registry: tasks.yaml 追加 1 entry（status: MERGED）
   commit:   <sha> chore(orchestrator): <TASK-ID> retroactive backfill
   push:     ⏸  等待用户显式确认

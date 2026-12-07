@@ -99,8 +99,10 @@ in-progress work.
 
 ## "release_order is empty" or "release_order has cycles"
 
-`merge-all.sh` refuses to run if the release order is empty or
-has a cycle.
+If `release_order` is omitted, `merge-all.sh` falls back to all
+repos followed by `orchestrator`. If the task dependency graph has
+a cycle, the topological sort stops at the cycle and the affected
+tasks are not merged that run.
 
 **What to do**:
 1. Open `HarnessXP.yml`
@@ -280,5 +282,5 @@ the work.
    done)
 4. Remove the FEATURE's tasks from `tasks.yaml`
 5. Remove `.openspec/specs/<FEATURE>/`, `.openspec/tasks/<FEATURE>/`,
-   `.openspec/handoff/<FEATURE>/`, `.openspec/registry/reviews/<FEATURE>/`
+   `.openspec/handoff/<FEATURE>/`, `.openspec/reviews/<FEATURE>/`
 6. Commit the cleanup. Move on.

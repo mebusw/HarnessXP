@@ -34,16 +34,23 @@ small.
 ## Try it
 
 The 3 business repos (backend, web, mobile) are siblings of
-this orchestrator. To run the full demo:
+this orchestrator. To run the full demo, first copy the
+framework into this orchestrator (the swarm scripts resolve
+the orchestrator from their own location, so running the
+framework's copies directly would act on the wrong tree):
 
 ```bash
+# 0. From this orchestrator dir, install the framework
+cp -r ../../../src/.openspec .
+cp -r ../../../src/.claude .
+
 # 1. Set up the 3 business repos
-cd ../backend && npm install && npm start &
-cd ../web && npm install && npm run dev &
-cd ../mobile && flutter pub get && flutter run &
+(cd ../backend && npm install && npm start) &
+(cd ../web && npm install && npm run dev) &
+(cd ../mobile && flutter pub get && flutter run) &
 
 # 2. From this orchestrator dir, sync shared contracts
-bash ../../src/.openspec/swarm/sync-shared.sh all
+bash .openspec/swarm/sync-shared.sh all
 
 # 3. Run a sample feature
 claude
@@ -53,6 +60,3 @@ claude
 > /review TASK_DEMO
 > /merge TASK_DEMO
 ```
-
-(The src/ scripts are from the HarnessXP framework repo. In
-a real project, you'd run them from inside this orchestrator.)

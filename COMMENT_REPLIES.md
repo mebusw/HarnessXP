@@ -16,7 +16,7 @@ it adds that OpenSpec doesn't have:
 1. **A single source of truth for cross-repo contracts.** OpenSpec's
    spec lives in the repo it describes; if 3 repos share an API, you
    have 3 racing specs. HarnessXP puts the contract in the
-   orchestrator's `.openspec/shared/` and symlinks it into every
+   orchestrator's `.openspec/shared/` and copies it into every
    consumer.
 2. **A release order.** `release_order` in `HarnessXP.yml` makes
    "merge backend first, then web, then mobile" explicit. OpenSpec
@@ -76,10 +76,10 @@ manipulation. It's ugly, but it works on every machine that has
 No. Each of your business repos has its own CI. HarnessXP
 doesn't replace it; it runs alongside it.
 
-What HarnessXP does add: an optional `build_check` per repo in
-`HarnessXP.yml`. After a merge, if the repo declares
-`build_check: npm test`, the merge orchestrator runs that
-command and halts on failure. This is a post-merge check, not a
+What HarnessXP does add: an optional post-merge check that runs
+each repo's `test_command` when `script_options.build_check: 1`.
+After a merge, the merge orchestrator runs that command and halts
+(rolling back) on failure. This is a post-merge check, not a
 replacement for your CI.
 
 In practice: CI runs on every PR. `build_check` is the safety net

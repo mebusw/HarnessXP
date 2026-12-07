@@ -1,12 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://HarnessXP.org/schemas/tasks.schema.json",
+  "$id": "https://harnessxp.dev/schemas/tasks.schema.json",
   "title": "tasks.yaml",
   "description": "The .openspec/registry/tasks.yaml file. One entry per task. Status transitions are tool-owned.",
   "type": "array",
   "items": {
     "type": "object",
-    "required": ["id", "feature", "owner", "app_repo", "branch", "worktree", "task_file", "status"],
+    "required": ["id", "feature", "owner", "app_repo", "task_file", "status"],
     "additionalProperties": false,
     "properties": {
       "id": {
@@ -22,20 +22,20 @@
       },
       "owner": {
         "type": "string",
-        "description": "Agent name from agents.yaml. e.g. backend-coder, web-coder, mobile-coder, docs-writer."
+        "description": "Agent name from agents.yaml. e.g. backend-coder, web-coder, mobile-coder, docs-writer, reviewer."
       },
       "app_repo": {
         "type": "string",
-        "description": "Repo name from HarnessXP.yml's repos[].name."
+        "description": "Repo name from HarnessXP.yml's repos[].name, or 'orchestrator'."
       },
       "branch": {
-        "type": "string",
-        "pattern": "^feat/.+",
-        "description": "Feature branch the worker pushes. Never the default branch."
+        "type": ["string", "null"],
+        "description": "Feature branch the worker pushes, e.g. 'feat/USER_AUTH-001'. null for umbrella/retroactive tasks.",
+        "pattern": "^feat/.+"
       },
       "worktree": {
-        "type": "string",
-        "description": "Worktree path, relative to the orchestrator root. Created by create-worktrees.sh."
+        "type": ["string", "null"],
+        "description": "Worktree path, relative to the orchestrator root. null for umbrella/retroactive tasks."
       },
       "task_file": {
         "type": "string",
@@ -55,6 +55,16 @@
         "enum": ["PROPOSED", "IN_PROGRESS", "REVIEWED", "MERGED"],
         "description": "Current state in the 4-state machine. Tool-owned."
       },
+      "summary": {
+        "type": "string",
+        "description": "One-line summary. Used by /hotfix and by /status."
+      },
+      "allowed_files": {
+        "type": "array",
+        "items": { "type": "string" },
+        "default": [],
+        "description": "Glob patterns the task may write. Workers must stay inside this list."
+      },
       "shared_contracts_used": {
         "type": "array",
         "items": { "type": "string" },
@@ -66,9 +76,12 @@
         "description": "Set by merge-all.sh after a successful merge.",
         "additionalProperties": false,
         "properties": {
-          "command": { "type": "string" },
-          "exit_code": { "type": "integer" },
-          "timestamp": { "type": "string", "format": "date-time" }
+          "merged_at": { "type": "string", "format": "date-time" },
+          "method": {
+            "type": "string",
+            "enum": ["ci", "manual"],
+            "description": "'ci' when BUILD_CHECK=1 ran the test command; 'manual' otherwise."
+          }
         }
       }
     }

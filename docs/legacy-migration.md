@@ -107,7 +107,7 @@ city.
    fix the contract. It writes `## Risks: contract bug in
    <field>` in the handoff and exits. The architect picks it
    up.
-4. The `shared/` symlink in each business repo is **read-only**
+4. The `shared/` copy in each business repo is **read-only**
    for the workers. (We don't enforce this in git; we enforce
    it in the agent system prompts.)
 5. The first time a worker touches `shared/`, the reviewer

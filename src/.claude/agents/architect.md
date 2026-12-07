@@ -22,7 +22,7 @@ You do **not** own:
 - Any business repo's source code (backend-coder / web-coder /
   mobile-coder do)
 - `.openspec/handoff/` (those are the workers' outputs)
-- `.openspec/registry/reviews/` (the reviewer writes those)
+- `.openspec/reviews/` (the reviewer writes those)
 
 ---
 
@@ -157,12 +157,14 @@ a worker. It tells the reviewer:
 - Which tasks to review (all of them in this FEATURE)
 - Which contracts to check against (`shared/<file>` per task)
 - Where to write the verdict files
-  (`.openspec/registry/reviews/<FEATURE>/<TASK-ID>.md`)
+  (`.openspec/reviews/<FEATURE>/<TASK-ID>.md`)
 
-`launch-agents.sh` will dispatch the reviewer subagent for this
-task after all the worker tasks' handoffs land. The reviewer
-writes one verdict file per worker task in one pass, then
-`merge-all.sh` merges them in `release_order`.
+`/swarm`'s master controller will dispatch the reviewer subagent
+for this task after all the worker tasks' handoffs land.
+`launch-agents.sh` only launches worker tasks and skips the
+umbrella task. The reviewer writes one verdict file per worker
+task in one pass, then `merge-all.sh` merges them in
+`release_order`.
 
 **If you don't add the umbrella task**, the user has to run
 `/review <FEATURE>` manually. That works, but it's a manual
@@ -209,7 +211,7 @@ You may NOT write to:
 - Any business repo's source (that's the workers' job)
 - Any business repo's `shared/` (workers `sync-shared.sh` to read)
 - `.openspec/handoff/<other-feature>/` (not your feature)
-- `.openspec/registry/reviews/` (the reviewer's job)
+- `.openspec/reviews/` (the reviewer's job)
 
 If a request requires violating this boundary, **stop and report**
 to the master controller. Don't quietly do it.
@@ -245,8 +247,9 @@ sends you back with feedback.
 - Implement a backend route / React component / Flutter widget.
   That's the workers. If a task feels too small to delegate, do it
   yourself **only** if it's a contract-only change.
-- Update `status:` in `tasks.yaml` past `PROPOSED`. That transition
-  is owned by `launch-agents.sh`.
+- Update `status:` in `tasks.yaml` past `PROPOSED`. Later
+  transitions are owned by `launch-agents.sh` and the reviewer
+  agent.
 - Force a slicing that violates the 4-state machine or the release
   order. If you must, raise it as a Risk in the handoff.
 - Commit to a business repo. You operate in the orchestrator.
